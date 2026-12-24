@@ -1,0 +1,96 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>মেস ম্যানেজার</title>
+<style>
+:root{--bg:#f7f9f8;--c:#fff;--t:#10201b;--a:#047857;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1630;--c:#142244;--t:#eef3ff;--a:#34d399;--on:#062b1f}}
+body{margin:0 auto;max-width:480px;padding:16px 16px 90px;background:var(--bg);color:var(--t);font-family:sans-serif}
+.card{background:var(--c);border-radius:14px;padding:14px;margin:10px 0}
+input,select,button{font:inherit;box-sizing:border-box;width:100%;padding:11px;margin:4px 0;border-radius:10px;border:1px solid var(--a);background:var(--c);color:var(--t)}
+button,.hero{background:var(--a);color:var(--on)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}.row button{width:auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);padding:6px}nav button{margin:2px;padding:10px 2px}
+b.big{display:block;font-size:34px}
+</style></head><body><main id="v">লোড হচ্ছে…</main><nav id="n" hidden></nav>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// এখানে আপনার Firebase config বসান
+const app=initializeApp({apiKey:"AIzaSyAKgJL6L6_nG6SHYLHyrwAQbV1xsWpOvUE",authDomain:"fh-mass.firebaseapp.com",projectId:"fh-mass",storageBucket:"fh-mass.firebasestorage.app",messagingSenderId:"921831002636",appId:"1:921831002636:web:9c6499b097a47703075429"});
+const auth=A.getAuth(app),db=F.getFirestore(app),$=i=>document.getElementById(i);
+const today=()=>new Date().toLocaleDateString('en-CA'),month=today().slice(0,7);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tk=n=>'৳'+Math.round(n).toLocaleString('bn-BD');
+let me,cfg,tab='হোম',D={members:[],meals:[],bazar:[],payments:[]},subs=[];
+const admin=()=>cfg.admin===me.uid,name=id=>id==='fund'?'মেস ফান্ড':esc(D.members.find(m=>m.id===id)?.name||'?');
+const fail=e=>alert('হয়নি: '+(e.code||e.message));
+const ref=F.doc.bind(null,db),mess=()=>ref('config','mess');
+
+A.onAuthStateChanged(auth,async u=>{
+ subs.forEach(f=>f());subs=[];me=u;$('n').hidden=true;
+ if(!u)return login();
+ try{
+  let s=await F.getDoc(mess());
+  if(!s.exists()){await F.setDoc(mess(),{admin:u.uid,invites:[],deposit:2000});s=await F.getDoc(mess())}
+  cfg=s.data();
+  const m=ref('members',u.uid);
+  let joined=false;try{joined=(await F.getDoc(m)).exists()}catch{}
+  if(!joined){
+   if(!admin()&&!u.emailVerified){await A.sendEmailVerification(u);return out('ইমেইলে পাঠানো লিংকে যাচাই করে আবার লগইন করুন।')}
+   await F.setDoc(m,{name:u.email.split('@')[0],email:u.email});
+  }
+  for(const k in D){
+   const q=k==='members'?F.collection(db,k):F.query(F.collection(db,k),F.where('month','==',month));
+   subs.push(F.onSnapshot(q,s=>{D[k]=s.docs.map(d=>({id:d.id,...d.data()}));draw()},fail));
+  }
+  subs.push(F.onSnapshot(mess(),s=>{cfg=s.data();draw()}));
+ }catch(e){out('আপনাকে আমন্ত্রণ করা হয়নি, অথবা সেটআপ ঠিক নেই।')}
+});
+function out(t){$('v').innerHTML=`<p>${t}</p><button id="x">লগআউট</button>`;$('x').onclick=()=>A.signOut(auth)}
+function login(){
+ $('v').innerHTML=`<h2>মেস ম্যানেজার</h2><input id="e" type="email" placeholder="ইমেইল"><input id="p" type="password" placeholder="পাসওয়ার্ড"><button id="in">লগইন</button><button id="up">নতুন অ্যাকাউন্ট</button><button id="fp">পাসওয়ার্ড ভুলে গেছি</button>`;
+ const go=f=>()=>f(auth,$('e').value,$('p').value).catch(fail);
+ $('in').onclick=go(A.signInWithEmailAndPassword);$('up').onclick=go(A.createUserWithEmailAndPassword);
+ $('fp').onclick=()=>A.sendPasswordResetEmail(auth,$('e').value).then(()=>alert('ইমেইল দেখুন')).catch(fail);
+}
+function calc(){
+ const ok=x=>x.status==='approved',sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+ const bazar=sum(D.bazar.filter(ok),x=>x.total),meals=sum(D.meals,x=>x.l+x.d),rate=meals?bazar/meals:0;
+ const rows=D.members.map(m=>{
+  const paid=sum(D.payments.filter(p=>ok(p)&&p.uid===m.id),p=>p.amount),n=sum(D.meals.filter(x=>x.uid===m.id),x=>x.l+x.d);
+  const pocket=sum(D.bazar.filter(b=>ok(b)&&b.payer===m.id),b=>b.total);
+  return{...m,paid,n,due:Math.max(0,cfg.deposit-paid),bal:paid+pocket-n*rate}});
+ return{bazar,rate,rows,due:sum(rows,r=>r.due)};
+}
+const card=h=>`<div class="card">${h}</div>`,row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+const opts=()=>D.members.map(m=>`<option value="${m.id}" ${m.id===me.uid?'selected':''}>${esc(m.name)}</option>`).join('');
+const list=(k,label)=>D[k].map(x=>card(row(label(x),x.status==='approved'?'অনুমোদিত':x.status==='pending'?'অপেক্ষায়':'বাতিল')+(admin()&&x.status==='pending'?`<div class="row"><button data-ok="${k}/${x.id}">অনুমোদন</button><button data-no="${k}/${x.id}">বাতিল</button></div>`:''))).join('');
+function draw(){
+ if(!cfg||!D.members.length)return;
+ // লিখতে থাকা অবস্থায় Sync হলে ইনপুট মুছবে না
+ const keep={};document.querySelectorAll('#v input,#v select').forEach(i=>keep[i.id]=i.value);
+ const c=calc();let h=`<h2>${tab}</h2>`;
+ if(tab==='হোম')h+=`<div class="card hero">এ মাসের মোট বাজার<b class="big">${tk(c.bazar)}</b></div><div class="card hero">মোট বাকি (জমা)<b class="big">${tk(c.due)}</b></div>`+card(c.rows.map(r=>row(esc(r.name)+' বাকি',tk(r.due))).join(''));
+ if(tab==='মিল')h+=D.members.map(m=>{const x=D.meals.find(x=>x.id===today()+'_'+m.id)||{};return card(`<b>${esc(m.name)}</b><div class="row">${[['l','দুপুর'],['d','রাত']].map(([k,t])=>`<button data-meal="${m.id}/${k}" ${admin()||(m.id===me.uid&&!x[k])?'':'disabled'}>${t} ${x[k]?'✓':'—'}</button>`).join('')}</div>`)}).join('');
+ if(tab==='বাজার')h+=card(`<input id="item" placeholder="জিনিসের নাম"><input id="qty" type="number" placeholder="পরিমাণ"><input id="unit" placeholder="একক (কেজি)"><input id="price" type="number" placeholder="একক দাম">কে বাজার করেছেন<select id="buyer">${opts()}</select>কে টাকা দিয়েছেন<select id="payer">${opts()}<option value="fund">মেস ফান্ড</option></select><button id="addB">যোগ করুন</button>`)+list('bazar',b=>`${esc(b.item)} ${b.qty} ${esc(b.unit)} · ${tk(b.total)}<br><small>বাজার: ${name(b.buyer)}, টাকা: ${name(b.payer)}</small>`);
+ if(tab==='হিসাব')h+=card(row('মিল রেট','৳'+c.rate.toFixed(2))+c.rows.map(r=>row(`${esc(r.name)} (${r.n} মিল)`,tk(r.bal))).join(''))+card(`<select id="who">${opts()}</select><input id="amt" type="number" placeholder="জমার টাকা"><button id="addP">জমা যোগ করুন</button>`)+list('payments',p=>`${name(p.uid)} · ${tk(p.amount)}`);
+ if(tab==='আরও')h+=card(admin()?`সদস্যের ইমেইল (${cfg.invites.length}/২)<br>${cfg.invites.map(esc).join('<br>')}<input id="inv" type="email"><button id="addI">আমন্ত্রণ যোগ করুন</button>`:'আপনি সদস্য')+'<button id="x">লগআউট</button>';
+ $('v').innerHTML=h;
+ for(const i in keep)if($(i))$(i).value=keep[i];
+ $('n').hidden=false;$('n').innerHTML=['হোম','মিল','বাজার','হিসাব','আরও'].map(t=>`<button data-tab="${t}">${t}</button>`).join('');
+}
+const add=(k,o)=>F.addDoc(F.collection(db,k),{...o,month,by:me.uid,at:F.serverTimestamp(),status:admin()?'approved':'pending'}).catch(fail);
+const clear=(...i)=>i.forEach(x=>$(x).value='');
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab){tab=d.tab;draw()}
+ if(d.meal){const[uid,k]=d.meal.split('/'),id=today()+'_'+uid,x=D.meals.find(m=>m.id===id)||{l:false,d:false};
+  if(confirm('মিল পরিবর্তন করবেন?'))F.setDoc(ref('meals',id),{uid,date:today(),month,l:!!x.l,d:!!x.d,[k]:!x[k],by:me.uid,at:F.serverTimestamp()}).catch(fail)}
+ if(d.ok||d.no)F.updateDoc(ref(...(d.ok||d.no).split('/')),{status:d.ok?'approved':'rejected'}).catch(fail);
+ if(b.id==='addB'){const q=+$('qty').value,p=+$('price').value,item=$('item').value.trim();
+  if(!item||!(q>0)||!(p>0))return alert('নাম, পরিমাণ ও দাম দিন');
+  add('bazar',{item,qty:q,unit:$('unit').value,price:p,total:q*p,buyer:$('buyer').value,payer:$('payer').value,date:today()});clear('item','qty','unit','price')}
+ if(b.id==='addP'){const amount=+$('amt').value;if(!(amount>0))return alert('টাকার অঙ্ক দিন');add('payments',{uid:$('who').value,amount});clear('amt')}
+ if(b.id==='addI'){const m=$('inv').value.trim().toLowerCase();if(m&&cfg.invites.length<2){F.updateDoc(mess(),{invites:F.arrayUnion(m)}).catch(fail);clear('inv')}}
+ if(b.id==='x')A.signOut(auth);
+};
+</script></body></html>
