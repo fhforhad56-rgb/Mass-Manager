@@ -1,7 +1,6 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>মেস ম্যানেজার</title>
 <style>
-:root{--bg:#f7f9f8;--c:#fff;--t:#10201b;--a:#047857;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1630;--c:#142244;--t:#eef3ff;--a:#34d399;--on:#062b1f}}
+:root{color-scheme:only light;--bg:#f7f9f8;--c:#fff;--t:#10201b;--a:#047857;--on:#fff}
 body{margin:0 auto;max-width:480px;padding:16px 16px 90px;background:var(--bg);color:var(--t);font-family:sans-serif}
 .card{background:var(--c);border-radius:14px;padding:14px;margin:10px 0}
 input,select,button{font:inherit;box-sizing:border-box;width:100%;padding:11px;margin:4px 0;border-radius:10px;border:1px solid var(--a);background:var(--c);color:var(--t)}
@@ -73,7 +72,7 @@ function draw(){
  if(tab==='মিল')h+=D.members.map(m=>{const x=D.meals.find(x=>x.id===today()+'_'+m.id)||{};return card(`<b>${esc(m.name)}</b><div class="row">${[['l','দুপুর'],['d','রাত']].map(([k,t])=>`<button data-meal="${m.id}/${k}" ${admin()||(m.id===me.uid&&!x[k])?'':'disabled'}>${t} ${x[k]?'✓':'—'}</button>`).join('')}</div>`)}).join('');
  if(tab==='বাজার')h+=card(`<input id="item" placeholder="জিনিসের নাম"><input id="qty" type="number" placeholder="পরিমাণ"><input id="unit" placeholder="একক (কেজি)"><input id="price" type="number" placeholder="একক দাম">কে বাজার করেছেন<select id="buyer">${opts()}</select>কে টাকা দিয়েছেন<select id="payer">${opts()}<option value="fund">মেস ফান্ড</option></select><button id="addB">যোগ করুন</button>`)+list('bazar',b=>`${esc(b.item)} ${b.qty} ${esc(b.unit)} · ${tk(b.total)}<br><small>বাজার: ${name(b.buyer)}, টাকা: ${name(b.payer)}</small>`);
  if(tab==='হিসাব')h+=card(row('মিল রেট','৳'+c.rate.toFixed(2))+c.rows.map(r=>row(`${esc(r.name)} (${r.n} মিল)`,tk(r.bal))).join(''))+card(`<select id="who">${opts()}</select><input id="amt" type="number" placeholder="জমার টাকা"><button id="addP">জমা যোগ করুন</button>`)+list('payments',p=>`${name(p.uid)} · ${tk(p.amount)}`);
- if(tab==='আরও')h+=card(admin()?`সদস্যের ইমেইল (${cfg.invites.length}/২)<br>${cfg.invites.map(esc).join('<br>')}<input id="inv" type="email"><button id="addI">আমন্ত্রণ যোগ করুন</button>`:'আপনি সদস্য')+'<button id="x">লগআউট</button>';
+ if(tab==='আরও')h+=card(admin()?`সদস্যের ইমেইল (${cfg.invites.length.toLocaleString('bn-BD')}/৯)<br>${cfg.invites.map(esc).join('<br>')}<input id="inv" type="email"><button id="addI">আমন্ত্রণ যোগ করুন</button>`:'আপনি সদস্য')+'<button id="x">লগআউট</button>';
  $('v').innerHTML=h;
  for(const i in keep)if($(i))$(i).value=keep[i];
  $('n').hidden=false;$('n').innerHTML=['হোম','মিল','বাজার','হিসাব','আরও'].map(t=>`<button data-tab="${t}">${t}</button>`).join('');
@@ -90,7 +89,7 @@ document.onclick=e=>{
   if(!item||!(q>0)||!(p>0))return alert('নাম, পরিমাণ ও দাম দিন');
   add('bazar',{item,qty:q,unit:$('unit').value,price:p,total:q*p,buyer:$('buyer').value,payer:$('payer').value,date:today()});clear('item','qty','unit','price')}
  if(b.id==='addP'){const amount=+$('amt').value;if(!(amount>0))return alert('টাকার অঙ্ক দিন');add('payments',{uid:$('who').value,amount});clear('amt')}
- if(b.id==='addI'){const m=$('inv').value.trim().toLowerCase();if(m&&cfg.invites.length<2){F.updateDoc(mess(),{invites:F.arrayUnion(m)}).catch(fail);clear('inv')}}
+ if(b.id==='addI'){const m=$('inv').value.trim().toLowerCase();if(m&&cfg.invites.length>=9)return alert('সর্বোচ্চ ৯ জনকে আমন্ত্রণ করা যায়');if(m){F.updateDoc(mess(),{invites:F.arrayUnion(m)}).catch(fail);clear('inv')}}
  if(b.id==='x')A.signOut(auth);
 };
 </script></body></html>
