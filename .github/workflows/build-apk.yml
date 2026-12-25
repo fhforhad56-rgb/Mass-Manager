@@ -141,6 +141,10 @@ jobs:
                           <data android:scheme="https" android:host="$HOST" android:pathPrefix="/$REPO/"/>
                       </intent-filter>
                   </activity>
+                  <!-- লাইব্রেরি অ্যাপ খোলার সময় এগুলো খোঁজে, না থাকলে অ্যাপ বন্ধ হয়ে যায় -->
+                  <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:exported="false"/>
+                  <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity"/>
+                  <activity android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity" android:configChanges="orientation|screenSize"/>
               </application>
           </manifest>
           XML
