@@ -320,32 +320,6 @@ function useCycle(){
  if(!cfg.cycle&&admin())F.updateDoc(mess(),{cycle:cur,next:shift(cur,1),start:''}).catch(()=>{});
  return changed;
 }
-const LN=()=>window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins.LocalNotifications;
-const remGet=()=>{const d={meal:true,l:'09:00',d:'16:00',end:true,day:5};try{return{...d,...JSON.parse(get('rem','{}'))}}catch{return d}};
-let remQueue=Promise.resolve();
-// পুরোনোগুলো মুছে নতুন সময় বসায়; ফেরত দেয় 'ok', 'denied' বা ''
-const syncReminders=()=>remQueue=remQueue.then(async()=>{
- const p=LN();if(!p)return'';
- await p.cancel({notifications:[{id:1},{id:2},{id:3}]});
- if(!me||waiting||!cfg||!member(me.uid)&&!cfg.admin)return'';
- const r=remGet(),list=[];
- const add_=(id,time,title,body,screen,extra={})=>{const[hour,minute]=time.split(':').map(Number);list.push({id,title,body,schedule:{on:{...extra,hour,minute},allowWhileIdle:true},extra:{screen}})};
- if(r.meal){
-  if(r.l)add_(1,r.l,t('Lunch meal','দুপুরের মিল'),t('Have you marked today’s lunch?','আজ দুপুরের মিল দিয়েছেন?'),'meal');
-  if(r.d)add_(2,r.d,t('Dinner meal','রাতের মিল'),t('Have you marked today’s dinner?','আজ রাতের মিল দিয়েছেন?'),'meal');
- }
- if(r.end&&admin())add_(3,'10:00',t('Month end','মাসের হিসাব'),t('Time to close the month’s account.','মাসের হিসাব শেষ করার সময় হয়েছে।'),'report',{day:r.day});
- if(!list.length)return'';
- let ok=(await p.checkPermissions()).display;
- if(ok!=='granted')ok=(await p.requestPermissions()).display;
- if(ok!=='granted')return'denied';
- await p.schedule({notifications:list});return'ok';
-}).catch(()=>'');
-async function saveReminder(change){
- put('rem',JSON.stringify({...remGet(),...change}));draw();
- if(await syncReminders()==='denied')alert(t('Allow notifications for this app in the phone settings.','ফোনের সেটিংস থেকে এই অ্যাপের নোটিফিকেশন চালু করুন।'));
-}
-LN()?.addListener('localNotificationActionPerformed',e=>{const to=e.notification?.extra?.screen;if(cfg&&to)go(to)});
 // পুশ নোটিফিকেশন: অ্যাপ বন্ধ থাকলেও অনুরোধের খবর আসে (Cloudflare Worker পাঠায়)
 const PUSH_URL='https://jolly-night-58demass-push.fhforhad56.workers.dev/';
 const PN=()=>window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins.PushNotifications;
@@ -354,8 +328,8 @@ async function pushRegister(){
  try{let ok=(await p.checkPermissions()).receive;if(ok!=='granted')ok=(await p.requestPermissions()).receive;if(ok==='granted')await p.register()}catch{}
 }
 // পাঠাতে না পারলেও অ্যাপের কাজ থামে না
-async function notify(type,to){
- try{await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),type,to})})}catch{}
+async function notify(type,to,amount){
+ try{await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),type,to,amount})})}catch{}
 }
 // লগআউটের আগে এই ফোনের ঠিকানা মুছে ফেলা
 async function logout(){
@@ -365,14 +339,6 @@ async function logout(){
 PN()?.addListener('registration',x=>{if(me)F.setDoc(ref('push',me.uid),{token:x.value,at:F.serverTimestamp()}).catch(()=>{})});
 PN()?.addListener('pushNotificationActionPerformed',e=>{const to=e.notification?.data?.screen;if(cfg&&to)go(to)});
 const S={
-remind(){
- const r=remGet(),sw=(id,on,title,sub)=>`<button class="line" id="${id}" aria-pressed="${on}"><span class="grow"><b>${title}</b><small style="display:block">${sub}</small></span><span class="sw ${on?'on':''}"></span></button>`;
- return top(t('Reminders','রিমাইন্ডার'),undefined,'more')
- +(LN()?'':`<div class="card"><small>${t('Reminders work only in the Android app.','রিমাইন্ডার শুধু Android অ্যাপে কাজ করে।')}</small></div>`)
- +`<div class="card">${sw('remM',r.meal,t('Meal reminder','মিলের রিমাইন্ডার'),t('Every day','প্রতিদিন'))}${r.meal?`<label class="pick">${t('Lunch time','দুপুরের জন্য সময়')}<input id="rtl" type="time" value="${r.l}"></label><label class="pick">${t('Dinner time','রাতের জন্য সময়')}<input id="rtd" type="time" value="${r.d}"></label>`:''}</div>`
- +(admin()?`<div class="card">${sw('remE',r.end,t('Month end reminder','মাস শেষের রিমাইন্ডার'),t('Every month at 10 AM','প্রতি মাসে সকাল ১০টায়'))}${r.end?`<label class="pick">${t('On which date','কত তারিখে')}<select id="rday">${Array.from({length:15},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===+r.day?'selected':''}>${num(n)}</option>`).join('')}</select></label>`:''}</div>`:'')
- +`<small>${t('Each phone has its own times. Some battery savers may delay a reminder.','প্রতিটি ফোনে সময় আলাদা রাখা যায়। ব্যাটারি সেভার চালু থাকলে একটু দেরি হতে পারে।')}</small>`;
-},
 meallog(){
  const list=D.meals.filter(x=>x.l||x.d),[first,last]=rangeOf(month);
  const days=[...new Set([...list.map(x=>x.date),...(inRange(openDay,month)?[openDay]:[])])].sort().reverse();
@@ -478,7 +444,7 @@ more(c){
  const group=(title,rows)=>`<div class="sec">${title}</div><div class="card menu">${rows}</div>`;
  return top(t('Settings','সেটিংস'))
  +`<button class="line" data-go="profile">${av(my,'xl')}<span class="grow"><b style="font-size:17px">${esc(my.name)}</b><small>${esc(my.email)}</small><br><span class="tag approved">${admin()?t('Admin','অ্যাডমিন'):t('Member','সদস্য')}</span></span>${I('right')}</button>`
- +group(t('My preferences','আমার পছন্দ'),row('id="lang"','globe','Language / ভাষা','বাংলা / English')+row('id="theme"','moon',t('Theme','থিম'),{mix:t('Default (Dark / Light)','ডিফল্ট (ডার্ক / লাইট)'),light:t('Light','লাইট'),dark:t('Dark','ডার্ক')}[theme])+row('id="bell"','bell',t('Notification badge','নোটিফিকেশনের সংখ্যা'),'',`<span class="sw ${bell==='on'?'on':''}"></span>`)+row('data-go="remind"','bell',t('Reminders','রিমাইন্ডার'),t('Meal and month end','মিল ও মাস শেষ')))
+ +group(t('My preferences','আমার পছন্দ'),row('id="lang"','globe','Language / ভাষা','বাংলা / English')+row('id="theme"','moon',t('Theme','থিম'),{mix:t('Default (Dark / Light)','ডিফল্ট (ডার্ক / লাইট)'),light:t('Light','লাইট'),dark:t('Dark','ডার্ক')}[theme])+row('id="bell"','bell',t('Notification badge','নোটিফিকেশনের সংখ্যা'),'',`<span class="sw ${bell==='on'?'on':''}"></span>`))
  +group(t('Mess','মেস'),row('data-go="members"','users',t('Members','সদস্য'))+(admin()?row('data-go="changeadmin"','shield',t('Change Admin','অ্যাডমিন বদল'))+row('id="backup"','dl',t('Backup','ব্যাকআপ'),t('Download this month as JSON','এ মাসের ডাটা JSON ফাইলে নামান')):''))
  +group(t('App','অ্যাপ'),row('data-go="privacy"','shield',t('Privacy Policy','গোপনীয়তা'))+row('data-go="about"','info',t('About App','অ্যাপ সম্পর্কে')))
  +`<button class="btn logout" id="x">${I('out')}${t('Logout','লগআউট')}</button>`;
@@ -519,7 +485,7 @@ function draw(){
  for(const i in keep)if($(i))$(i).value=keep[i];
  if(same&&focus&&$(focus))$(focus).focus({preventScroll:true});
  $('n').hidden=false;document.body.classList.add('hasnav');
- const tab={meallog:'meal',mymeal:'meal',history:'bazar',members:'more',changeadmin:'more',privacy:'more',about:'more',profile:'more',remind:'more',approvals:'home',activity:'home'}[screen]||screen;
+ const tab={meallog:'meal',mymeal:'meal',history:'bazar',members:'more',changeadmin:'more',privacy:'more',about:'more',profile:'more',approvals:'home',activity:'home'}[screen]||screen;
  $('n').innerHTML=NAV.map(([k,i,e,b])=>`<button data-go="${k}" class="${k===tab?'on':''}"><span>${I(i)}</span>${t(e,b)}</button>`).join('');
 }
 function go(s){
@@ -536,13 +502,13 @@ function listen(){
  subs.push(F.onSnapshot(q('requests'),s=>{REQ=map(s);reqOK=true;draw()},()=>{reqOK=false;draw()}));
  subs.push(F.onSnapshot(q('edits'),s=>{EDITS=map(s);draw()},()=>{}));
  const watch=()=>{if(admin())subs.push(F.onSnapshot(F.collection(db,'joins'),s=>{JOINS=map(s);draw()},()=>{}))};watch();
- subs.push(F.onSnapshot(mess(),s=>{const was=admin();cfg=s.data();if(was!==admin())syncReminders();if(useCycle()|was!==admin())return listen();draw()}));
+ subs.push(F.onSnapshot(mess(),s=>{const was=admin();cfg=s.data();if(useCycle()|was!==admin())return listen();draw()}));
 }
 let waiting=null,gate=false,JOINS=[],newName='',fresh=false;
 const reset=()=>{subs.forEach(f=>f());subs=[];cfg=null;waiting=null;gate=false;JOINS=[];screen='home';month=cur;items=[];mDate=today();reqOpen=false;apTab='bazar';D={members:[],meals:[],bazar:[],payments:[]};REQ=[];EDITS=[];$('n').hidden=true;$('v').dataset.screen='';document.querySelectorAll('.overlay').forEach(o=>o.remove())};
 A.onAuthStateChanged(auth,async u=>{
  reset();me=u;
- if(!u){syncReminders();return get('known','')?login():welcome()}
+ if(!u)return get('known','')?login():welcome();
  put('known','1');
  splash(t('Loading…','লোড হচ্ছে…'));
  try{
@@ -555,7 +521,7 @@ A.onAuthStateChanged(auth,async u=>{
   }
   cfg=(await F.getDoc(mess())).data();
   useCycle();month=cur;
-  listen();syncReminders().then(pushRegister);
+  listen();pushRegister();
  }catch(e){out(t('Could not load. Check your internet and the Firestore rules.','লোড করা যায়নি। ইন্টারনেট আর Firestore rules দেখুন।'))}
 });
 // অনুমোদনের আগে: অ্যাপ দেখা যাবে, মেসের কোনো ডাটা আসবে না
@@ -573,7 +539,7 @@ async function pendingMode(u){
  subs.push(F.onSnapshot(j,x=>{if(!x.exists())return;const was=waiting;waiting=x.data().status;if(waiting==='rejected')return rejected();if(was!==waiting)draw()},()=>{}));
  subs.push(F.onSnapshot(ref('members',u.uid),async x=>{
   if(!x.exists()||!waiting)return;
-  waiting=null;gate=false;cfg=(await F.getDoc(mess())).data();screen='home';useCycle();month=cur;listen();draw();syncReminders().then(pushRegister);
+  waiting=null;gate=false;cfg=(await F.getDoc(mess())).data();screen='home';useCycle();month=cur;listen();draw();pushRegister();
   alert(t('The admin approved you. Welcome!','অ্যাডমিন অনুমোদন দিয়েছেন। স্বাগতম!'));
  },()=>{}));
  if(waiting==='rejected')return rejected();
@@ -662,7 +628,7 @@ async function saveMeals(date){
  }
  if(!await closedOk())return;
  const w=F.writeBatch(db);list.forEach(([uid,x])=>w.set(ref('meals',date+'_'+uid),mealDoc(uid,date,x.l,x.d)));
- w.commit().then(()=>{syncCarry();done(t('Meals saved','মিল সেভ হয়েছে'))()}).catch(saveFail);
+ w.commit().then(()=>{syncCarry();if(admin()&&date===today())notify('newmeal');done(t('Meals saved','মিল সেভ হয়েছে'))()}).catch(saveFail);
 }
 // তারিখ বাছলে সেই দিনের বর্তমান টিক দেখায়
 function fillReq(){const x=D.meals.find(m=>m.id===$('rdate').value+'_'+me.uid)||{};$('rl').checked=!!x.l;$('rd').checked=!!x.d}
@@ -700,9 +666,6 @@ document.onchange=async e=>{
  if(id==='hdate'){const v=e.target.value;if(inRange(v,month)){openDay=v;draw()}}
  if(id==='mdate'){const v=e.target.value;if(inRange(v))mDate=v;draw()}
  if(id==='rdate')fillReq();
- if(id==='rtl'&&e.target.value)saveReminder({l:e.target.value});
- if(id==='rtd'&&e.target.value)saveReminder({d:e.target.value});
- if(id==='rday')saveReminder({day:+e.target.value});
  if(id==='mmwho'){mmWho=e.target.value;draw()}
  if(id==='photo'&&waiting)return alert(t('This works after the admin approves you.','অ্যাডমিন অনুমোদন দিলে এটি কাজ করবে।'));
  if(id==='photo'&&e.target.files[0])try{
@@ -746,12 +709,12 @@ document.onclick=async e=>{
   if(!addItem(true))return;if(!items.length)return alert(t('Add at least one item','অন্তত একটি জিনিস যোগ করুন'));
   const date=$('bdate').value;if(!inRange(date))return alert(t('Pick a date in this month','এ মাসের তারিখ দিন'));
   const batch=Date.now().toString(36)+me.uid.slice(0,4),buyer=$('buyer').value,payer=$('payer').value,list=items;items=[];draw();
-  const sent=Promise.all(list.map(x=>add('bazar',{...x,buyer,payer,date,batch}).catch(fail)));if(!admin())sent.then(()=>notify('bazar'));
+  const sent=Promise.all(list.map(x=>add('bazar',{...x,buyer,payer,date,batch}).catch(fail)));sent.then(()=>admin()?notify('newbazar',undefined,sum(list,x=>x.total)):notify('bazar'));
   alert(admin()?t('Bazar saved.','বাজার সেভ হয়েছে।'):t('Sent for approval.','অনুমোদনের জন্য গেছে।'));
  }
  if(d.ap){apTab=d.ap;draw()}
  if(id==='apFilter'){apAll=!apAll;draw()}
- if(d.ok||d.no){const[k,ids]=(d.ok||d.no).split('/');if(await confirm(d.ok?t('Approve?','অনুমোদন করবেন?'):t('Reject?','বাতিল করবেন?'))){const w=F.writeBatch(db);ids.split(',').forEach(i=>w.update(ref(k,i),{status:d.ok?'approved':'rejected'}));w.commit().catch(fail)}}
+ if(d.ok||d.no){const[k,ids]=(d.ok||d.no).split('/');if(await confirm(d.ok?t('Approve?','অনুমোদন করবেন?'):t('Reject?','বাতিল করবেন?'))){const w=F.writeBatch(db);ids.split(',').forEach(i=>w.update(ref(k,i),{status:d.ok?'approved':'rejected'}));w.commit().then(()=>{if(d.ok&&k==='bazar')notify('newbazar',undefined,sum(D.bazar.filter(x=>ids.split(',').includes(x.id)),x=>x.total))}).catch(fail)}}
  if(d.rok||d.rno){const r=REQ.find(r=>r.id===(d.rok||d.rno));if(r&&await confirm(d.rok?t('Approve?','অনুমোদন করবেন?'):t('Reject?','বাতিল করবেন?'))){
   const w=F.writeBatch(db);w.update(ref('requests',r.id),{status:d.rok?'approved':'rejected'});
   if(d.rok)w.set(ref('meals',r.date+'_'+r.uid),{uid:r.uid,date:r.date,month:r.month,l:r.l,d:r.d,lm:true,dm:true,by:me.uid,at:F.serverTimestamp(),...(r.note?{note:r.note}:{})});
@@ -764,9 +727,7 @@ document.onclick=async e=>{
  if(id==='addP'){const amount=+$('amt').value;if(!(amount>0))return alert(t('Enter an amount','টাকার অঙ্ক দিন'));const uid=$('who').value,m=$('pm').value;if(await closedOk(m)){$('amt').value='';add('payments',{uid,amount,month:m}).then(()=>{syncCarry();if(!admin())notify('payment')}).catch(saveFail)}}
  if(id==='addI'){const m=$('inv').value.trim().toLowerCase();if(!m)return;if(cfg.invites.length>=9)return alert(t('Maximum 9 invites','সর্বোচ্চ ৯ জনকে আমন্ত্রণ করা যায়'));F.updateDoc(mess(),{invites:F.arrayUnion(m)}).catch(fail);$('inv').value=''}
  if(id==='saveN'){const n=$('nm').value.trim();if(!n)return alert(t('Enter a name','নাম লিখুন'));F.updateDoc(ref('members',me.uid),{name:n}).then(()=>alert(t('Saved','সেভ হয়েছে'))).catch(saveFail)}
- if(id==='lang'){lang=lang==='en'?'bn':'en';put('lang',lang);draw();syncReminders()}
- if(id==='remM')saveReminder({meal:!remGet().meal});
- if(id==='remE')saveReminder({end:!remGet().end});
+ if(id==='lang'){lang=lang==='en'?'bn':'en';put('lang',lang);draw()}
  if(id==='theme'){theme={mix:'light',light:'dark',dark:'mix'}[theme];put('theme',theme);draw()}
  if(id==='bell'){bell=bell==='on'?'off':'on';put('bell',bell);draw()}
  if(id==='print'){if(window.Capacitor?.isNativePlatform?.())window.Capacitor.Plugins.NativePrint.print().catch(fail);else window.print()}
