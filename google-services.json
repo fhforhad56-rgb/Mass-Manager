@@ -12,7 +12,20 @@
           "package_name": "com.fhforhad.massmanager"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "921831002636-j6e9mrragbbrsmqq768g138rjs7ajrde.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.fhforhad.massmanager",
+            "certificate_hash": "0d47a7a9d32327fddc1781d44bc0cb1d64f7d253"
+          }
+        },
+        {
+          "client_id": "921831002636-radmp8jmrjfb8jicf3gfqk87n5cnn8jj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBJTN3W9Y_sjQ_qebI-e1MbUpuhtcH_c44"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "921831002636-radmp8jmrjfb8jicf3gfqk87n5cnn8jj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
