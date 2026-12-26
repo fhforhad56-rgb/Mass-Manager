@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "921831002636",
+    "project_id": "fh-mass",
+    "storage_bucket": "fh-mass.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:921831002636:android:4932f21aeeefe9d2075429",
+        "android_client_info": {
+          "package_name": "com.fhforhad.massmanager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJTN3W9Y_sjQ_qebI-e1MbUpuhtcH_c44"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

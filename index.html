@@ -118,13 +118,69 @@ nav button span{display:flex;align-items:center;justify-content:center;width:54p
 nav button svg.i{width:25px;height:25px}
 nav button.on{color:var(--a);font-weight:700}
 nav button.on span{background:var(--g);color:#fff;box-shadow:0 4px 12px rgba(10,138,82,.4)}
-@media print{body{background:#fff!important;color:#000}nav,.btn,.ib,.noprint{display:none!important}}
+.ib.del{color:#e0303b}.meal.changed{outline:2px dashed #e98a07;outline-offset:2px}
+.savebar{position:sticky;bottom:104px;z-index:5;margin:10px 0;padding:10px 12px;border-radius:16px;background:var(--c);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18)}.savebar small{color:#e98a07;font-weight:600}.savebar .btn{margin:6px 0 0}
+.daybody{margin-top:8px;border-top:1px solid var(--line)}.daybody .meal{min-width:58px}
+.printdoc{display:none}
+.subtabs{display:flex;gap:4px;padding:4px;margin:6px 0 10px;border-radius:14px;background:var(--c);border:1px solid var(--line)}.subtabs button{flex:1;height:38px;border:0;border-radius:11px;background:none;color:var(--m);font:600 13px inherit;font-family:inherit}.subtabs button.on{background:var(--g);color:#fff}
+.monthrow{display:flex;justify-content:flex-end;margin:4px 0}.monthrow .month{margin-left:auto}
+.two.who{align-items:end;gap:8px}.two.who .pick{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4px}.two.who select{width:100%;min-width:0}
+.deposit.owe{background:linear-gradient(135deg,#7a2230,#4a1620)!important;color:#fff}
+.top .hello{margin:0}
+#off{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:#fff;color:#0c1b2e}#off[hidden]{display:none}
+#off h2{margin:18px 0 6px}#off p{margin:0 0 22px;color:#64748b;max-width:300px}
+#off button{width:100%;max-width:320px;height:52px;border:0;border-radius:14px;background:linear-gradient(135deg,#12a564,#06663f);color:#fff;font:600 15px inherit;font-family:inherit}#off button:disabled{opacity:.6}
+@media print{
+ @page{margin:14mm}
+ html,body{background:#fff!important;color:#111!important;padding:0!important;margin:0!important;max-width:none!important;width:auto!important}
+ nav,#v>*:not(.printdoc){display:none!important}
+ main{max-width:none!important;padding:0!important;margin:0!important}
+ .printdoc{display:block;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .printdoc h1{margin:0;color:#065f46;font-size:20pt;text-align:center}.printdoc p{text-align:center;margin:4px 0 14px}
+ .printdoc h2{font-size:13pt;color:#065f46;margin:18px 0 8px}
+ .printdoc table{width:100%;border-collapse:collapse}
+ .printdoc th,.printdoc td{border:1px solid #9bbcae;padding:6px 5px;text-align:center}
+ .printdoc th{background:#065f46;color:#fff;font-size:10pt}
+ .printdoc .members td:first-child{text-align:left}
+ .printdoc tr:nth-child(odd) td{background:#f0f8f4}.printdoc .sum td{font-weight:700;background:#d9efe4}
+ .printdoc .foot{font-size:9pt;color:#555;text-align:right}
+}
 </style></head><body><main id="v">Loading…</main><nav id="n" hidden></nav>
+<div id="off" hidden role="alert"><svg viewBox="0 0 300 180" width="260" aria-hidden="true"><circle cx="150" cy="86" r="78" fill="#e7f6ee"/><ellipse cx="150" cy="166" rx="96" ry="8" fill="#d5e7de"/><g fill="none" stroke="#047857" stroke-width="11" stroke-linecap="round"><path d="M93 72q57-48 114 0"/><path d="M115 99q35-29 70 0"/><path d="M136 124q14-11 28 0"/></g><circle cx="150" cy="144" r="8" fill="#047857"/><path d="M101 38l98 112" stroke="#e7f6ee" stroke-width="18" stroke-linecap="round"/><path d="M101 38l98 112" stroke="#d9363e" stroke-width="8" stroke-linecap="round"/><circle cx="56" cy="50" r="6" fill="#f2b544"/><circle cx="248" cy="44" r="8" fill="#cfe9dd"/></svg><h2></h2><p></p><button type="button" id="offb"></button></div>
+<script>
+(()=>{
+ const el=document.getElementById('off'),btn=document.getElementById('offb');let fails=0,busy=false,timer;
+ const bn=()=>{try{return localStorage.getItem('lang')==='bn'}catch{return false}};
+ const show=on=>{
+  if(on){el.querySelector('h2').textContent=bn()?'ইন্টারনেট সংযোগ নেই':'No internet connection';
+   el.querySelector('p').textContent=bn()?'মোবাইল ডাটা বা Wi-Fi চালু করুন। সংযোগ এলেই অ্যাপ নিজে থেকে চালু হবে।':'Turn on mobile data or Wi-Fi. The app will continue as soon as you are connected.';
+   btn.textContent=bn()?'আবার চেষ্টা করুন':'Try again'}
+  else if(!el.hidden&&!window.appReady)return location.reload();
+  el.hidden=!on;
+ };
+ // ফোন "সংযুক্ত" বললেও ইন্টারনেট না থাকতে পারে, তাই ছোট একটা অনুরোধ পাঠিয়ে দেখা হয়
+ const check=async now=>{
+  if(busy)return;busy=true;clearTimeout(timer);
+  let ok=navigator.onLine;
+  if(!ok)fails=2;
+  else try{const c=new AbortController(),x=setTimeout(()=>c.abort(),7000);await fetch('https://www.gstatic.com/generate_204',{mode:'no-cors',cache:'no-store',signal:c.signal});clearTimeout(x)}catch{ok=false}
+  fails=ok?0:fails+1;
+  // ধীর নেটে ভুল করে না দেখাতে পরপর দুবার ব্যর্থ হতে হবে
+  if(ok)show(false);else if(fails>=2||now||!window.appReady)show(true);
+  busy=false;timer=setTimeout(check,ok?20000:4000);
+ };
+ btn.onclick=async()=>{btn.disabled=true;await check(true);btn.disabled=false};
+ addEventListener('online',()=>check());addEventListener('offline',()=>check());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+ check();
+})();
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAKgJL6L6_nG6SHYLHyrwAQbV1xsWpOvUE",authDomain:"fh-mass.firebaseapp.com",projectId:"fh-mass",storageBucket:"fh-mass.firebasestorage.app",messagingSenderId:"921831002636",appId:"1:921831002636:web:9c6499b097a47703075429"});
+window.appReady=true;
 // অ্যাপের নিজের বার্তা-বাক্স (ব্রাউজারের বাক্সে ওয়েবসাইটের ঠিকানা দেখায়)
 let dialogs=Promise.resolve();
 const dialog=(msg,ask)=>dialogs=dialogs.then(()=>new Promise(done=>{
@@ -143,7 +199,12 @@ let lang=get('lang','en'),theme=get('theme','mix'),bell=get('bell','on');
 const t=(e,b)=>lang==='bn'?b:e,loc=()=>lang==='bn'?'bn-BD':'en-GB';
 const num=(n,d=0)=>(+n).toLocaleString(lang==='bn'?'bn-BD':'en-US',{maximumFractionDigits:d});
 const tk=n=>(Math.round(n)<0?'-':'')+'৳ '+num(Math.abs(Math.round(n)));
-const today=()=>new Date().toLocaleDateString('en-CA'),cur=today().slice(0,7);
+const today=()=>new Date().toLocaleDateString('en-CA');
+// cur = চলতি হিসাব-মাস। অ্যাডমিন শেষ না করা পর্যন্ত ক্যালেন্ডার বদলালেও এটি বদলায় না
+let cur=today().slice(0,7);
+const shift=(m,n)=>{const d=new Date(m+'-15T00:00');d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-CA').slice(0,7)};
+const addDay=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+const lastDay=m=>m+'-'+new Date(+m.slice(0,4),+m.slice(5),0).getDate();
 const day=(s,o={day:'numeric',month:'short',year:'numeric',weekday:'short'})=>new Date(s+'T00:00').toLocaleDateString(loc(),o);
 const dateLabel=s=>`${day(s,{day:'numeric',month:'short',year:'numeric'})} (${day(s,{weekday:'short'})})`;
 const monthName=m=>day(m+'-01',{month:'long',year:'numeric'});
@@ -184,38 +245,172 @@ const pendingCount=()=>joinList().length+groups(D.bazar.filter(x=>x.status==='pe
 function pendingList(){return newest([...joinList().map(x=>({...x,by:x.id,icon:'users',title:t('New member request','নতুন সদস্যের অনুরোধ')+' · '+esc(x.name)})),...groups(D.bazar.filter(x=>x.status==='pending')).map(g=>({...g[0],icon:'cart',title:t('New Bazar Entry','নতুন বাজার')})),...D.payments.filter(x=>x.status==='pending').map(x=>({...x,icon:'wallet',title:t('New Payment','নতুন জমা')})),...EDITS.filter(x=>x.status==='pending').map(x=>({...x,icon:'edit',title:t('Bazar Edit Request','বাজার সংশোধন')})),...REQ.filter(x=>x.status==='pending').map(x=>({...x,icon:'meal',title:t('Meal Edit Request','মিল সংশোধন')}))])}
 function activity(){return newest([...D.meals.map(x=>({...x,icon:'meal',title:t('Meal Entry Updated','মিল আপডেট')+' · '+name(x.uid)})),...D.bazar.map(x=>({...x,icon:'cart',title:`${esc(x.item)} · ${tk(x.total)}`})),...D.payments.map(x=>({...x,icon:'wallet',title:`${t('Deposit','জমা')} ${tk(x.amount)} · ${name(x.uid)}`}))])}
 const actRow=x=>`<div class="card"><div class="line" style="padding:0"><span class="ic blue">${I(x.icon)}</span><span class="grow"><b>${x.title}</b><small>${byWho(x.by)} · ${ago(x)}</small></span></div></div>`;
-const monthSelect=()=>{const a=[];const d=new Date(today().slice(0,7)+'-15T00:00');for(let i=0;i<6;i++){a.push(d.toLocaleDateString('en-CA').slice(0,7));d.setMonth(d.getMonth()-1)}return `<label class="month"><select id="msel" aria-label="Month">${a.map(m=>`<option value="${m}" ${m===month?'selected':''}>${monthName(m)}</option>`).join('')}</select></label>`};
+const monthSelect=()=>{const a=[...new Set([month,...[0,1,2,3,4,5].map(i=>shift(cur,-i))])].sort().reverse();return `<label class="month"><select id="msel" aria-label="Month">${a.map(m=>`<option value="${m}" ${m===month?'selected':''}>${monthName(m)}</option>`).join('')}</select></label>`};
 const profileMember=c=>c.rows.find(r=>r.id===view)||c.rows.find(r=>r.id===me.uid);
+// মিলের টিক আগে খসড়ায় থাকে, "সেভ" চাপলে তবেই ডাটাবেসে যায়
+let draft={date:'',v:{}},openDay='',editP='';
+const saved=(date,uid)=>{const x=D.meals.find(m=>m.id===date+'_'+uid)||{};return{l:!!x.l,d:!!x.d}};
+const val=(date,uid)=>draft.date===date&&draft.v[uid]||saved(date,uid);
+const changes=date=>draft.date===date?Object.keys(draft.v).length:0;
+function setDraft(date,uid,next){
+ if(draft.date!==date)draft={date,v:{}};
+ const o=saved(date,uid);
+ if(o.l===next.l&&o.d===next.d)delete draft.v[uid];else draft.v[uid]=next;
+}
+const saveBar=(date,label)=>changes(date)?`<div class="savebar"><small>${t('Not saved yet','এখনো সেভ হয়নি')} (${num(changes(date))})</small><div class="two"><button class="btn soft" data-mcancel="1">${t('Cancel','থাক')}</button><button class="btn" data-msave="${date}">${I('check')}${label}</button></div></div>`:'';
+const mealBtns=(date,uid,can)=>{const x=val(date,uid),o=saved(date,uid);return[['l',t('Lunch','দুপুর')],['d',t('Dinner','রাত')]].map(([k,label])=>`<button class="meal ${x[k]?'on':''} ${x[k]!==o[k]?'changed':''}" data-meal="${date}/${uid}/${k}" ${can(o[k])?'':'disabled'}>${label} ${x[k]?'✓':'+'}</button>`).join('')};
+const prevMonth=()=>shift(cur,-1);
+const periodText=m=>{const[a,b]=rangeOf(m),o={day:'numeric',month:'short'};return day(a,o)+' – '+day(b,o)};
+function monthCard(){
+ if(month!==cur)return `<div class="card"><b>${monthName(month)}</b><small style="display:block">${periodText(month)}</small><small style="display:block">${t('This month is closed. Only the admin can change it.','এই মাসের হিসাব শেষ। শুধু অ্যাডমিন বদলাতে পারবেন।')}${month===prevMonth()?' '+t('Balances carried forward update by themselves.','বদলালে নতুন মাসে নেওয়া পাওনা নিজে থেকে ঠিক হবে।'):''}</small><button class="btn soft" data-month="${cur}">${t('Go to the running month','চলতি মাসে যান')} (${monthName(cur)})</button></div>`;
+ const start=rangeOf(cur)[0],max=addDay(today(),-1);
+ return `<div class="card"><b>${t('Running month','চলতি মাস')}: ${monthName(cur)}</b><small style="display:block">${t('Started','শুরু')}: ${day(start)}</small>
+ ${max>=start?`<label class="pick">${t('Last day of this month','এই মাসের শেষ তারিখ')}<input id="endd" type="date" min="${start}" max="${max}" value="${max}"></label><small style="display:block">${t('Entries after that day move to the new month. Money to be returned is added to the new month.','এর পরের দিনের এন্ট্রি নতুন মাসে যাবে। পাওনা টাকা নতুন মাসের জমায় যোগ হবে।')}</small><button class="btn" id="closeM">${I('check')}${t('Close this month','মাস শেষ করুন')}</button>`:`<small style="display:block">${t('A month can be closed from the day after it starts.','মাস শুরুর পরের দিন থেকে শেষ করা যাবে।')}</small>`}</div>`;
+}
+// পাওনা টাকা পরের মাসের জমায়; একই আইডি, তাই দুবার যোগ হয় না
+function carryWrites(w,from,to,rows){
+ rows.forEach(r=>{const at=ref('payments','carry_'+from+'_'+r.id),amount=Math.round(r.bal);
+  if(amount>0)w.set(at,{uid:r.id,amount,month:to,carry:from,by:me.uid,at:F.serverTimestamp(),status:'approved'});else w.delete(at)});
+}
+// শেষ হওয়া আগের মাস বদলালে পাওনা আবার হিসাব হয়
+function syncCarry(){
+ if(!admin()||month!==prevMonth()||!cfg.periods?.[month])return;
+ const w=F.writeBatch(db);carryWrites(w,month,cur,calc().rows);w.commit().catch(saveFail);
+}
+async function closeMonth(){
+ if(!admin()||month!==cur)return;
+ const end=$('endd').value,from=cur,to=shift(cur,1),start=rangeOf(cur)[0];
+ if(!end||end<start||end>=today())return alert(t('Pick a valid last day','সঠিক শেষ তারিখ দিন'));
+ const lists={meals:D.meals,bazar:D.bazar,requests:REQ,edits:EDITS};
+ const waitingNow=[...D.bazar,...REQ,...EDITS].filter(x=>x.status==='pending'&&x.date<=end).length+D.payments.filter(x=>x.status==='pending').length;
+ if(waitingNow)return alert(t('Approve or reject the waiting requests first.','আগে অপেক্ষায় থাকা অনুরোধগুলো অনুমোদন বা বাতিল করুন।')+' ('+num(waitingNow)+')');
+ const moved=Object.entries(lists).flatMap(([k,a])=>a.filter(x=>x.date>end).map(x=>[k,x.id]));
+ if(!await confirm(monthName(from)+': '+day(start)+' – '+day(end)+'\n'+monthName(to)+' '+t('starts','শুরু')+': '+day(addDay(end,1))+'\n'+t('Entries moving to the new month: ','নতুন মাসে যাবে: ')+num(moved.length)))return;
+ // শেষ তারিখ পর্যন্ত যা আছে, তা দিয়ে হিসাব
+ const all=D;D={...D,meals:D.meals.filter(x=>x.date<=end),bazar:D.bazar.filter(x=>x.date<=end)};const rows=calc().rows;D=all;
+ const w=F.writeBatch(db);
+ moved.forEach(([k,id])=>w.update(ref(k,id),{month:to}));
+ carryWrites(w,from,to,rows);
+ w.update(mess(),{cycle:to,next:shift(to,1),start:addDay(end,1),['periods.'+from]:{s:start,e:end}});
+ w.commit().then(()=>alert(t('Month closed. The new month has started.','মাস শেষ হয়েছে। নতুন মাস শুরু হলো।'))).catch(saveFail);
+}
+// PDF-এ শুধু এই টেবিল দুটি ছাপা হয়
+function printDoc(c){
+ const th=a=>`<tr>${a.map(x=>`<th>${x}</th>`).join('')}</tr>`,tr=a=>`<tr>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+ const give=r=>Math.max(0,-Math.round(r.bal)),get_=r=>Math.max(0,Math.round(r.bal));
+ return `<div class="printdoc"><h1>Mass Manager</h1><p>${t('Monthly Report','মাসিক রিপোর্ট')} — <b>${monthName(month)}</b><br>${periodText(month)}</p>
+ <table>${th([t('Total Bazar','মোট বাজার'),t('Total Meals','মোট মিল'),t('Meal Charge','মিল চার্জ')])}${tr([tk(c.bazar),num(c.meals),'৳ '+num(c.rate,2)])}</table>
+ <h2>${t('Member accounts','সদস্য অনুযায়ী হিসাব')}</h2>
+ <table class="members">${th([t('Name','নাম'),t('Meals','মিল'),t('Meal cost','মিল খরচ'),t('Deposit + own bazar','জমা + নিজের বাজার'),t('To pay','দিবেন'),t('To get','পাবেন')])}
+ ${c.rows.map(r=>tr([esc(r.name),num(r.n),tk(r.n*c.rate),tk(r.paid+r.pocket),give(r)?tk(give(r)):'—',get_(r)?tk(get_(r)):'—'])).join('')}
+ <tr class="sum"><td>${t('Total','মোট')}</td><td>${num(c.meals)}</td><td>${tk(sum(c.rows,r=>r.n*c.rate))}</td><td>${tk(sum(c.rows,r=>r.paid+r.pocket))}</td><td>${tk(sum(c.rows,give))}</td><td>${tk(sum(c.rows,get_))}</td></tr></table>
+ <p class="foot">${t('Printed','তৈরি')}: ${day(today())}</p></div>`;
+}
+let accTab='sum';
+const subtabs=(list,on,attr)=>`<div class="subtabs">${list.map(([k,label])=>`<button class="${k===on?'on':''}" data-${attr}="${k}">${label}</button>`).join('')}</div>`;
+const mealTabs=()=>subtabs([['meal',t('Today','আজ')],['meallog',t('History','ইতিহাস')],['mymeal',t('Mine','আমার')]],screen,'go');
+const bazarTabs=()=>subtabs([['bazar',t('New bazar','নতুন বাজার')],['history',t('History','ইতিহাস')]],screen,'go');
+const rangeOf=m=>{if(m===cur)return[cfg.start||cur+'-01',today()];const p=cfg.periods?.[m];return p?[p.s,p.e]:[m+'-01',lastDay(m)<today()?lastDay(m):today()]};
+const inRange=(date,m=cur)=>{const[a,b]=rangeOf(m);return !!date&&date>=a&&date<=b};
+// শেষ হওয়া মাস বদলানোর আগে অ্যাডমিনকে সতর্ক করা
+const closedOk=async(m=month)=>m>=cur||await confirm(t('This month’s account is closed. Change it anyway?','এই মাসের হিসাব শেষ হয়ে গেছে। তবুও বদলাবেন?'));
+function useCycle(){
+ const next=cfg.cycle||today().slice(0,7),changed=next!==cur;
+ if(changed){if(month===cur)month=next;cur=next;mDate=bDate=today()}
+ if(!cfg.cycle&&admin())F.updateDoc(mess(),{cycle:cur,next:shift(cur,1),start:''}).catch(()=>{});
+ return changed;
+}
+const LN=()=>window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins.LocalNotifications;
+const remGet=()=>{const d={meal:true,l:'09:00',d:'16:00',end:true,day:5};try{return{...d,...JSON.parse(get('rem','{}'))}}catch{return d}};
+let remQueue=Promise.resolve();
+// পুরোনোগুলো মুছে নতুন সময় বসায়; ফেরত দেয় 'ok', 'denied' বা ''
+const syncReminders=()=>remQueue=remQueue.then(async()=>{
+ const p=LN();if(!p)return'';
+ await p.cancel({notifications:[{id:1},{id:2},{id:3}]});
+ if(!me||waiting||!cfg||!member(me.uid)&&!cfg.admin)return'';
+ const r=remGet(),list=[];
+ const add_=(id,time,title,body,screen,extra={})=>{const[hour,minute]=time.split(':').map(Number);list.push({id,title,body,schedule:{on:{...extra,hour,minute},allowWhileIdle:true},extra:{screen}})};
+ if(r.meal){
+  if(r.l)add_(1,r.l,t('Lunch meal','দুপুরের মিল'),t('Have you marked today’s lunch?','আজ দুপুরের মিল দিয়েছেন?'),'meal');
+  if(r.d)add_(2,r.d,t('Dinner meal','রাতের মিল'),t('Have you marked today’s dinner?','আজ রাতের মিল দিয়েছেন?'),'meal');
+ }
+ if(r.end&&admin())add_(3,'10:00',t('Month end','মাসের হিসাব'),t('Time to close the month’s account.','মাসের হিসাব শেষ করার সময় হয়েছে।'),'report',{day:r.day});
+ if(!list.length)return'';
+ let ok=(await p.checkPermissions()).display;
+ if(ok!=='granted')ok=(await p.requestPermissions()).display;
+ if(ok!=='granted')return'denied';
+ await p.schedule({notifications:list});return'ok';
+}).catch(()=>'');
+async function saveReminder(change){
+ put('rem',JSON.stringify({...remGet(),...change}));draw();
+ if(await syncReminders()==='denied')alert(t('Allow notifications for this app in the phone settings.','ফোনের সেটিংস থেকে এই অ্যাপের নোটিফিকেশন চালু করুন।'));
+}
+LN()?.addListener('localNotificationActionPerformed',e=>{const to=e.notification?.extra?.screen;if(cfg&&to)go(to)});
+// পুশ নোটিফিকেশন: অ্যাপ বন্ধ থাকলেও অনুরোধের খবর আসে (Cloudflare Worker পাঠায়)
+const PUSH_URL='https://jolly-night-58demass-push.fhforhad56.workers.dev/';
+const PN=()=>window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins.PushNotifications;
+async function pushRegister(){
+ const p=PN();if(!p||!me)return;
+ try{let ok=(await p.checkPermissions()).receive;if(ok!=='granted')ok=(await p.requestPermissions()).receive;if(ok==='granted')await p.register()}catch{}
+}
+// পাঠাতে না পারলেও অ্যাপের কাজ থামে না
+async function notify(type,to){
+ try{await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),type,to})})}catch{}
+}
+// লগআউটের আগে এই ফোনের ঠিকানা মুছে ফেলা
+async function logout(){
+ if(PN()&&me)await Promise.race([F.deleteDoc(ref('push',me.uid)).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
+ return A.signOut(auth);
+}
+PN()?.addListener('registration',x=>{if(me)F.setDoc(ref('push',me.uid),{token:x.value,at:F.serverTimestamp()}).catch(()=>{})});
+PN()?.addListener('pushNotificationActionPerformed',e=>{const to=e.notification?.data?.screen;if(cfg&&to)go(to)});
 const S={
+remind(){
+ const r=remGet(),sw=(id,on,title,sub)=>`<button class="line" id="${id}" aria-pressed="${on}"><span class="grow"><b>${title}</b><small style="display:block">${sub}</small></span><span class="sw ${on?'on':''}"></span></button>`;
+ return top(t('Reminders','রিমাইন্ডার'),undefined,'more')
+ +(LN()?'':`<div class="card"><small>${t('Reminders work only in the Android app.','রিমাইন্ডার শুধু Android অ্যাপে কাজ করে।')}</small></div>`)
+ +`<div class="card">${sw('remM',r.meal,t('Meal reminder','মিলের রিমাইন্ডার'),t('Every day','প্রতিদিন'))}${r.meal?`<label class="pick">${t('Lunch time','দুপুরের জন্য সময়')}<input id="rtl" type="time" value="${r.l}"></label><label class="pick">${t('Dinner time','রাতের জন্য সময়')}<input id="rtd" type="time" value="${r.d}"></label>`:''}</div>`
+ +(admin()?`<div class="card">${sw('remE',r.end,t('Month end reminder','মাস শেষের রিমাইন্ডার'),t('Every month at 10 AM','প্রতি মাসে সকাল ১০টায়'))}${r.end?`<label class="pick">${t('On which date','কত তারিখে')}<select id="rday">${Array.from({length:15},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===+r.day?'selected':''}>${num(n)}</option>`).join('')}</select></label>`:''}</div>`:'')
+ +`<small>${t('Each phone has its own times. Some battery savers may delay a reminder.','প্রতিটি ফোনে সময় আলাদা রাখা যায়। ব্যাটারি সেভার চালু থাকলে একটু দেরি হতে পারে।')}</small>`;
+},
+meallog(){
+ const list=D.meals.filter(x=>x.l||x.d),[first,last]=rangeOf(month);
+ const days=[...new Set([...list.map(x=>x.date),...(inRange(openDay,month)?[openDay]:[])])].sort().reverse();
+ const request=!admin()&&month===cur;
+ const body=date=>`<div class="daybody">${D.members.map(m=>{const x=val(date,m.id),edit=admin()||(request&&m.id===me.uid);
+   const wait=REQ.some(r=>r.uid===m.id&&r.date===date&&r.status==='pending');
+   return `<div class="line">${av(m)}<span class="grow"><b>${esc(m.name)}</b>${wait?`<small>${t('change waiting','সংশোধন অপেক্ষায়')}</small>`:''}</span>${edit?mealBtns(date,m.id,()=>!wait||admin()):[['l',t('Lunch','দুপুর')],['d',t('Dinner','রাত')]].map(([k,l])=>`<span class="chip ${x[k]?'on':''}">${l} ${x[k]?'✓':'—'}</span>`).join('')}</div>`}).join('')}${saveBar(date,admin()?t('Save','সেভ করুন'):t('Send for approval','অনুমোদনে পাঠান'))}</div>`;
+ return top(t('Meal','মিল'),monthSelect())+mealTabs()
+ +(admin()||request?`<div class="datebar">${I('edit')}<span>${t('Pick a date to edit','তারিখ বেছে সংশোধন করুন')}</span>▾<input id="hdate" type="date" min="${first}" max="${last}" value="" aria-label="Date"></div>`:'')
+ +(days.map(d=>{const a=list.filter(x=>x.date===d),l=sum(a,x=>+!!x.l),n=sum(a,x=>+!!x.d),open=openDay===d;return `<div class="card"><button class="line" style="padding:0" data-day="${d}" aria-expanded="${open}"><span class="grow"><b>${day(d)}</b><small>${t('Lunch','দুপুর')} ${num(l)} · ${t('Dinner','রাত')} ${num(n)}</small></span><b>${num(l+n)} ${t('meals','মিল')}</b><span style="width:18px;text-align:right">${open?'−':'+'}</span></button>${open?body(d):''}</div>`}).join('')||`<div class="card"><small>${t('No meals this month.','এ মাসে কোনো মিল নেই।')}</small></div>`);
+},
 home(c){
- const my=c.rows.find(r=>r.id===me.uid),n=pendingCount(),pl=pendingList().slice(0,2);
+ const my=c.rows.find(r=>r.id===me.uid),n=pendingCount(),bal=Math.round(my.bal);
  const tile=(cls,color,icon,val,label,go)=>`<button class="tile ${cls}" data-go="${go}"><span class="ic ${color}">${I(icon)}</span><span class="num">${val}</span>${label}</button>`;
- return `<div class="top"><button class="ib" data-go="more" aria-label="Menu">${I('menu')}</button><button class="ib" data-go="approvals" aria-label="Notifications">${I('bell')}${n&&bell==='on'?`<span class="badge">${num(n)}</span>`:''}</button></div>
- <div class="hello">${t('Hello','হ্যালো')}, ${esc(my.name)} 👋</div><div style="display:flex;align-items:center"><span>${t('Welcome back!','আবার স্বাগতম!')}</span>${monthSelect()}</div>
- <button class="deposit" data-go="report"><span class="ic">${I('wallet')}</span><span class="grow"><span class="num">${tk(c.deposit)}</span>${t('Total Deposit','মোট জমা')}</span>${I('right')}</button>
- <div class="two">${tile('t1','orange','cart',tk(c.bazar),t('Total Bazar','মোট বাজার'),'history')}${tile('t4','','wallet',tk(c.fund),t('Money in Mess','মেসে আছে'),'report')}${tile('t3','purple','meal','৳ '+num(c.rate,2),t('Meal Rate','মিল রেট'),'report')}${tile('t2','blue','meal',num(c.meals),t('Total Meals','মোট মিল'),'meal')}</div>
- <div class="sec">${t('Pending Approvals','অনুমোদনের অপেক্ষায়')}<button data-go="approvals">${t('View All','সব দেখুন')} →</button></div>
- ${pl.map(x=>`<button class="pend" data-go="approvals"><span class="ic orange">${I(x.icon)}</span><span class="grow"><b>${x.title}</b><small>${x.icon==='users'?esc(x.email):t('By','দিয়েছেন')+' '+byWho(x.by)} • ${ago(x)}</small></span>${I('right')}</button>`).join('')||`<small>${t('Nothing pending.','কিছু অপেক্ষায় নেই।')}</small>`}
+ return `<div class="top"><div class="grow"><div class="hello">${t('Hello','হ্যালো')}, ${esc(my.name)} 👋</div></div><button class="ib" data-go="approvals" aria-label="Notifications">${I('bell')}${n&&bell==='on'?`<span class="badge">${num(n)}</span>`:''}</button></div>
+ <div class="monthrow">${monthSelect()}</div>
+ <button class="deposit ${bal<0?'owe':''}" data-view="${me.uid}"><span class="ic">${I('wallet')}</span><span class="grow"><span class="num">${tk(Math.abs(bal))}</span>${bal<0?t('You need to pay','আপনাকে দিতে হবে'):bal>0?t('You will get back','আপনি ফেরত পাবেন'):t('My balance','আমার ব্যালেন্স')}</span>${I('right')}</button>
+ <div class="two">${tile('t4','','wallet',tk(c.fund),t('Money in Mess','মেসে আছে'),'report')}${tile('t1','orange','cart',tk(c.bazar),t('Total Bazar','মোট বাজার'),'history')}${tile('t2','blue','meal',num(c.meals),t('Total Meals','মোট মিল'),'meal')}${tile('t3','purple','meal','৳ '+num(c.rate,2),t('Meal Rate','মিল রেট'),'report')}</div>
+ ${n?`<button class="pend" data-go="approvals"><span class="ic orange">${I('bell')}</span><span class="grow"><b>${t('Waiting for approval','অনুমোদনের অপেক্ষায়')}: ${num(n)}</b></span>${I('right')}</button>`:''}
  <div class="sec">${t('Recent Activity','সাম্প্রতিক কাজ')}<button data-go="activity">${t('View All','সব দেখুন')} →</button></div>
  ${activity().slice(0,3).map(actRow).join('')||`<small>${t('No activity yet.','এখনো কিছু নেই।')}</small>`}`;
 },
 meal(){
- const date=admin()?mDate:today(),of=id=>D.meals.find(x=>x.id===date+'_'+id)||{};
- const count=f=>num(D.members.reduce((n,m)=>n+f(of(m.id)),0));
- const btn=(id,x,k,label)=>`<button class="meal ${x[k]?'on':''}" data-meal="${id}/${k}" ${admin()||(id===me.uid&&!x[k])?'':'disabled'}>${label} ${x[k]?'✓':'+'}</button>`;
- return top(t('Meal Entry','মিল এন্ট্রি'))
- +(admin()?`<div class="datebar">${I('cal')}<span>${dateLabel(date)}</span>▾<input id="mdate" type="date" min="${cur}-01" max="${today()}" value="${date}" aria-label="Date"></div>`:`<div class="datebar">${I('cal')}<span>${dateLabel(date)}</span></div>`)
+ const date=admin()?mDate:today();
+ const count=f=>num(D.members.reduce((n,m)=>n+f(val(date,m.id)),0));
+ return top(t('Meal','মিল'))+mealTabs()
+ +(admin()?`<div class="datebar">${I('cal')}<span>${dateLabel(date)}</span>▾<input id="mdate" type="date" min="${rangeOf(cur)[0]}" max="${today()}" value="${date}" aria-label="Date"></div>`:`<div class="datebar">${I('cal')}<span>${dateLabel(date)}</span></div>`)
  +`<div class="card stats">${[[t('Lunch','দুপুর'),x=>+!!x.l],[t('Dinner','রাত'),x=>+!!x.d],[t('Total','মোট'),x=>!!x.l+!!x.d]].map(([l,f])=>`<div><b>${count(f)}</b><small>${l}</small></div>`).join('')}</div>`
- +(admin()?`<div class="two"><button class="btn" data-all="1">${I('check')}${t('Add all meals','সবার মিল দিন')}</button><button class="btn soft danger" data-all="0">${I('x')}${t('Remove all','সবার মিল তুলুন')}</button></div>`:'')
- +`<div class="card">${D.members.map(m=>{const x=of(m.id);return `<div class="line"><button class="line" style="padding:0;flex:1" data-view="${m.id}">${av(m)}<span class="grow"><b>${esc(m.name)}</b></span></button>${btn(m.id,x,'l',t('Lunch','দুপুর'))}${btn(m.id,x,'d',t('Dinner','রাত'))}</div>`}).join('')}</div>`
- +(admin()?'':`<div class="card"><button class="line" id="openReq" aria-expanded="${reqOpen}"><span class="grow"><b>${t('Request a meal correction','মিল সংশোধনের অনুরোধ')}</b><small>${t('For an earlier day, or to remove a meal','আগের দিন, বা মিল তুলতে')}</small></span>${reqOpen?'−':'+'}</button>${reqOpen?`<input id="rdate" type="date" min="${cur}-01" max="${today()}" value="${today()}" aria-label="Date"><label class="chk"><input id="rl" type="checkbox">${t('Lunch','দুপুর')}</label><label class="chk"><input id="rd" type="checkbox">${t('Dinner','রাত')}</label><button class="btn" id="sendReq">${t('Send request','অনুরোধ পাঠান')}</button>`:''}</div>`);
+ +(admin()?`<div class="two"><button class="btn soft" data-all="1">${I('check')}${t('Tick all','সবার টিক দিন')}</button><button class="btn soft danger" data-all="0">${I('x')}${t('Untick all','সবার টিক তুলুন')}</button></div>`:'')
+ +`<div class="card">${D.members.map(m=>`<div class="line"><button class="line" style="padding:0;flex:1" data-view="${m.id}">${av(m)}<span class="grow"><b>${esc(m.name)}</b></span></button>${mealBtns(date,m.id,was=>admin()||(m.id===me.uid&&!was))}</div>`).join('')}</div>`
+ +saveBar(date,t('Save','সেভ করুন'));
 },
 mymeal(c){
  const others=c.rows.filter(r=>r.id!==me.uid);
  const m=mmTab==='mine'?c.rows.find(r=>r.id===me.uid):others.find(r=>r.id===mmWho)||others[0];
  const meals=m?D.meals.filter(x=>x.uid===m.id&&(x.l||x.d)).sort((a,b)=>b.date.localeCompare(a.date)):[];
  const chip=(on,label)=>`<span class="chip ${on?'on':''}">${label} ${on?'✓':'—'}</span>`;
- return top(t('My Meal','আমার মিল'),monthSelect())
+ return top(t('Meal','মিল'),monthSelect())+mealTabs()
  +`<div class="two"><button class="seg ${mmTab==='mine'?'on':''}" data-mm="mine">${t('My meals','আমার মিল')}</button><button class="seg ${mmTab==='others'?'on':''}" data-mm="others">${t('Others’ meals','অন্যদের মিল')}</button></div>`
  +(mmTab==='others'&&m?`<select id="mmwho" aria-label="Member">${others.map(r=>`<option value="${r.id}" ${r.id===m.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select>`:'')
  +(m?`<div class="card"><div class="line">${av(m)}<span class="grow"><b>${esc(m.name)}</b><small>${monthName(month)}</small></span></div></div>
@@ -225,61 +420,68 @@ mymeal(c){
 },
 history(){
  const all=[...D.bazar].sort((a,b)=>String(b.date).localeCompare(String(a.date))),days=[...new Set(all.map(b=>b.date))];
- const form=b=>`<div class="editbox"><input id="ei_${b.id}" value="${esc(b.item)}" aria-label="Item"><input id="ep_${b.id}" type="number" inputmode="decimal" value="${+b.total}" aria-label="Price"><div class="two"><input id="eq_${b.id}" type="number" inputmode="decimal" value="${b.qty||''}" placeholder="${t('Qty (optional)','পরিমাণ (ঐচ্ছিক)')}"><input id="eu_${b.id}" value="${esc(b.unit||'')}" placeholder="${t('Unit (optional)','একক (ঐচ্ছিক)')}"></div><input id="ed_${b.id}" type="date" min="${month}-01" max="${month===cur?today():month+'-'+new Date(+month.slice(0,4),+month.slice(5),0).getDate()}" value="${b.date}" aria-label="Date"><div class="two"><button class="btn soft" data-edit="">${t('Cancel','থাক')}</button><button class="btn" data-save="${b.id}">${admin()?t('Save','সেভ করুন'):t('Send for approval','অনুমোদনে পাঠান')}</button></div></div>`;
- const item=b=>{const waiting=EDITS.some(e=>e.target===b.id&&e.status==='pending');return `<div class="item2"><div class="line"><span class="grow"><b>${esc(b.item)}${qtyText(b)?' · '+qtyText(b):''}</b><small>${t('Bought','বাজার')}: ${name(b.buyer)} · ${t('Paid','টাকা')}: ${name(b.payer)}${waiting?' · '+t('edit waiting','সংশোধন অপেক্ষায়'):''}</small></span><span style="text-align:right"><b>${tk(b.total)}</b><br>${statusTag(b.status)}</span>${(admin()||b.by===me.uid)&&editing!==b.id?`<button class="ib" data-edit="${b.id}" aria-label="${t('Edit','সংশোধন')}">${I('edit')}</button>`:''}</div>${editing===b.id?form(b):''}</div>`};
- return top(t('Bazar History','বাজারের ইতিহাস'),monthSelect())
- +(days.map(d=>{const list=all.filter(b=>b.date===d);return `<div class="sec">${d?day(d):'—'}<span>${tk(sum(list.filter(ok),x=>x.total))}</span></div><div class="card">${list.map(item).join('')}</div>`}).join('')||`<div class="card"><small>${t('No bazar this month.','এ মাসে কোনো বাজার নেই।')}</small></div>`);
+ const who=(id,sel,extra='')=>`<select id="${id}">${extra}${D.members.map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`;
+ const form=b=>`<div class="editbox"><input id="ei_${b.id}" value="${esc(b.item)}" aria-label="Item"><input id="ep_${b.id}" type="number" inputmode="decimal" value="${+b.total}" aria-label="Price"><div class="two"><input id="eq_${b.id}" type="number" inputmode="decimal" value="${b.qty||''}" placeholder="${t('Qty (optional)','পরিমাণ (ঐচ্ছিক)')}"><input id="eu_${b.id}" value="${esc(b.unit||'')}" placeholder="${t('Unit (optional)','একক (ঐচ্ছিক)')}"></div><input id="ed_${b.id}" type="date" min="${rangeOf(month)[0]}" max="${rangeOf(month)[1]}" value="${b.date}" aria-label="Date"><label class="pick">${t('Purchased By','কে বাজার করেছেন')}${who('eb_'+b.id,b.buyer)}</label><label class="pick">${t('Paid By','কে টাকা দিয়েছেন')}${who('ey_'+b.id,b.payer,`<option value="fund" ${b.payer==='fund'?'selected':''}>${t('Mess fund','মেস ফান্ড')}</option>`)}</label><div class="two"><button class="btn soft" data-edit="">${t('Cancel','থাক')}</button><button class="btn" data-save="${b.id}">${admin()?t('Save','সেভ করুন'):t('Send for approval','অনুমোদনে পাঠান')}</button></div></div>`;
+ const item=b=>{const waiting=EDITS.some(e=>e.target===b.id&&e.status==='pending');return `<div class="item2"><div class="line"><span class="grow"><b>${esc(b.item)}${qtyText(b)?' · '+qtyText(b):''}</b><small>${t('Bought','বাজার')}: ${name(b.buyer)} · ${t('Paid','টাকা')}: ${name(b.payer)}${waiting?' · '+t('edit waiting','সংশোধন অপেক্ষায়'):''}</small></span><span style="text-align:right"><b>${tk(b.total)}</b><br>${statusTag(b.status)}</span>${(admin()||b.by===me.uid&&month===cur)&&editing!==b.id?`<button class="ib" data-edit="${b.id}" aria-label="${t('Edit','সংশোধন')}">${I('edit')}</button>`:''}${admin()?`<button class="ib del" data-bdel="${b.id}" aria-label="${t('Delete','মুছুন')}">${I('x')}</button>`:''}</div>${editing===b.id?form(b):''}</div>`};
+ return top(t('Bazar','বাজার'),monthSelect())+bazarTabs()
+ +(days.map(d=>{const list=all.filter(b=>b.date===d);return `<div class="sec">${d?day(d):'—'}<span>${tk(sum(list.filter(ok),x=>x.total))}</span></div><div class="card">${list.map(item).join('')}${admin()&&d?`<button class="btn soft danger" data-ddel="${d}">${I('x')}${t('Delete this day’s bazar','এই দিনের সব বাজার মুছুন')}</button>`:''}</div>`}).join('')||`<div class="card"><small>${t('No bazar this month.','এ মাসে কোনো বাজার নেই।')}</small></div>`);
 },
 bazar(c){
- const total=sum(items,x=>x.total),opt=D.members.map(m=>`<option value="${m.id}" ${m.id===me.uid?'selected':''}>${esc(m.name)}</option>`).join('');
- return top(t('Bazar Entry','বাজার এন্ট্রি'),`<button class="ib" data-go="history" aria-label="History" style="color:var(--a)">${I('cart')}</button>`)
- +`<div class="datebar">${I('cal')}<span id="bdl">${dateLabel(bDate)}</span>▾<input id="bdate" type="date" min="${cur}-01" max="${today()}" value="${bDate}" aria-label="Date"></div>
+ const total=sum(items,x=>x.total),opt=who=>D.members.map(m=>`<option value="${m.id}" ${m.id===who?'selected':''}>${esc(m.name)}</option>`).join('');
+ return top(t('Bazar','বাজার'))+bazarTabs()
+ +`<div class="datebar">${I('cal')}<span id="bdl">${dateLabel(bDate)}</span>▾<input id="bdate" type="date" min="${rangeOf(cur)[0]}" max="${today()}" value="${bDate}" aria-label="Date"></div>
  <div class="sec">${t('Items','জিনিসপত্র')}</div><div class="card">
  ${items.map((x,i)=>`<div class="item"><b>${esc(x.item)}</b><small>${qtyText(x)}</small><b>${tk(x.total)}</b><button data-del="${i}" aria-label="Remove">×</button></div>`).join('')}
  ${adding||!items.length?`<input id="item" placeholder="${t('Item name','জিনিসের নাম')}"><input id="price" type="number" inputmode="decimal" placeholder="${t('Price (৳)','দাম (৳)')}"><div class="two"><input id="qty" type="number" inputmode="decimal" placeholder="${t('Qty (optional)','পরিমাণ (ঐচ্ছিক)')}"><input id="unit" placeholder="${t('Unit (optional)','একক (ঐচ্ছিক)')}"></div>`:''}
  <button class="add" id="addB">${I('plus')}${t('Add Item','যোগ করুন')}</button></div>
  <div class="total"><span class="ic orange">${I('bag')}</span><span>${t('Total Amount','মোট টাকা')}<b>${tk(total)}</b></span></div>
- <label class="pick">${t('Purchased By','কে বাজার করেছেন')}<select id="buyer">${opt}</select></label>
- <label class="pick">${t('Paid By','কে টাকা দিয়েছেন')}<select id="payer">${opt}<option value="fund">${t('Mess fund','মেস ফান্ড')}</option></select></label>
- <button class="btn" id="submitB">${admin()?t('Save Bazar','বাজার সেভ করুন'):t('Submit for Approval','অনুমোদনের জন্য পাঠান')} ${I('send')}</button>
- <button class="btn soft" data-go="history">${I('cal')}${t('View bazar history','বাজারের ইতিহাস দেখুন')}</button>`;
+ <div class="two who"><label class="pick">${t('Purchased By','কে বাজার করেছেন')}<select id="buyer">${opt(cfg.admin)}</select></label>
+ <label class="pick">${t('Paid By','কে টাকা দিয়েছেন')}<select id="payer"><option value="fund">${t('Mess fund','মেস ফান্ড')}</option>${opt('')}</select></label></div>
+ <button class="btn" id="submitB">${admin()?t('Save Bazar','বাজার সেভ করুন'):t('Submit for Approval','অনুমোদনের জন্য পাঠান')} ${I('send')}</button>`;
 },
 approvals(){
  const show=x=>apAll||x.status==='pending';
- if(apTab==='join'&&!admin())apTab='bazar';
  const acts=(a,b)=>admin()?`<div class="act"><button class="no" ${a}>${I('x')}${t('Reject','বাতিল')}</button><button class="yes" ${b}>${I('check')}${t('Approve','অনুমোদন')}</button></div>`:'';
  const box=(color,icon,title,x,body,btns)=>`<div class="card"><div class="line" style="padding:0"><span class="ic ${color}">${I(icon)}</span><span class="grow"><b>${title}</b><small>${t('By','দিয়েছেন')}: ${byWho(x.by)} • ${ago(x)}</small></span>${statusTag(x.status)}</div><div style="margin-top:8px">${body}</div>${x.status==='pending'?btns:''}</div>`;
- let h='';
- if(apTab==='bazar')h=groups(D.bazar.filter(show)).map(g=>{const ids=g.map(x=>x.id).join(',');return box('blue','cart',t('New Bazar Entry','নতুন বাজার'),g[0],`${g.map(x=>esc(x.item)+(qtyText(x)?` (${qtyText(x)})`:'')).join(', ')}<br><b>${t('Total','মোট')}: ${tk(sum(g,x=>x.total))}</b>`,acts(`data-no="bazar/${ids}"`,`data-ok="bazar/${ids}"`))}).join('');
- if(apTab==='payments')h=newest(D.payments.filter(show)).map(x=>box('','wallet',t('New Payment','নতুন জমা'),x,`${name(x.uid)}: <b>${tk(x.amount)}</b>`,acts(`data-no="payments/${x.id}"`,`data-ok="payments/${x.id}"`))).join('');
- if(apTab==='edit')h=newest(EDITS.filter(show)).map(x=>{const b=D.bazar.find(y=>y.id===x.target)||{};const txt=y=>`${esc(y.item)}${qtyText(y)?' ('+qtyText(y)+')':''} ${tk(y.total||0)}`;return box('orange','edit',t('Bazar Edit Request','বাজার সংশোধনের অনুরোধ'),x,`${x.status==='pending'?txt(b)+' → ':''}<b>${txt(x)}</b><br><small>${day(x.date)}</small>`,acts(`data-eno="${x.id}"`,`data-eok="${x.id}"`))}).join('');
- if(apTab==='meal')h=newest(REQ.filter(show)).map(r=>{const x=D.meals.find(m=>m.id===r.date+'_'+r.uid)||{};return box('purple','meal',t('Meal Edit Request','মিল সংশোধনের অনুরোধ'),r,`${name(r.uid)} · ${day(r.date)}<br>${r.status==='pending'?mealText(x.l,x.d)+' → ':''}<b>${mealText(r.l,r.d)}</b>${r.note?`<br><small>${esc(r.note)}</small>`:''}`,acts(`data-rno="${r.id}"`,`data-rok="${r.id}"`))}).join('');
- if(apTab==='join')h=newest(JOINS.filter(x=>show(x))).map(x=>`<div class="card"><div class="line" style="padding:0">${av(x)}<span class="grow"><b>${esc(x.name)}</b><small>${esc(x.email)}</small></span>${statusTag(x.status)}</div>${x.status!=='approved'&&!member(x.id)?`<div class="act"><button class="no" data-jno="${x.id}">${I('x')}${t('Reject','বাতিল')}</button><button class="yes" data-jok="${x.id}">${I('check')}${t('Approve','অনুমোদন')}</button></div>`:''}</div>`).join('');
+ const list=[];
+ const put_=(x,html)=>list.push({at:x.at,html});
+ groups(D.bazar.filter(show)).forEach(g=>{const ids=g.map(x=>x.id).join(',');put_(g[0],box('blue','cart',t('New Bazar Entry','নতুন বাজার'),g[0],`${g.map(x=>esc(x.item)+(qtyText(x)?` (${qtyText(x)})`:'')).join(', ')}<br><b>${t('Total','মোট')}: ${tk(sum(g,x=>x.total))}</b>`,acts(`data-no="bazar/${ids}"`,`data-ok="bazar/${ids}"`)))});
+ D.payments.filter(show).forEach(x=>put_(x,box('','wallet',t('New Payment','নতুন জমা'),x,`${name(x.uid)}: <b>${tk(x.amount)}</b>`,acts(`data-no="payments/${x.id}"`,`data-ok="payments/${x.id}"`))));
+ EDITS.filter(show).forEach(x=>{const b=D.bazar.find(y=>y.id===x.target)||{};const txt=y=>`${esc(y.item)}${qtyText(y)?' ('+qtyText(y)+')':''} ${tk(y.total||0)}`;put_(x,box('orange','edit',t('Bazar Edit Request','বাজার সংশোধনের অনুরোধ'),x,`${x.status==='pending'?txt(b)+' → ':''}<b>${txt(x)}</b><br><small>${day(x.date)}</small>`,acts(`data-eno="${x.id}"`,`data-eok="${x.id}"`)))});
+ REQ.filter(show).forEach(r=>{const x=D.meals.find(m=>m.id===r.date+'_'+r.uid)||{};put_(r,box('purple','meal',t('Meal Edit Request','মিল সংশোধনের অনুরোধ'),r,`${name(r.uid)} · ${day(r.date)}<br>${r.status==='pending'?mealText(x.l,x.d)+' → ':''}<b>${mealText(r.l,r.d)}</b>${r.note?`<br><small>${esc(r.note)}</small>`:''}`,acts(`data-rno="${r.id}"`,`data-rok="${r.id}"`)))});
+ if(admin())JOINS.filter(show).forEach(x=>put_(x,`<div class="card"><div class="line" style="padding:0">${av(x)}<span class="grow"><b>${t('New member request','নতুন সদস্যের অনুরোধ')}</b><small>${esc(x.name)} · ${esc(x.email)}</small></span>${statusTag(x.status)}</div>${x.status!=='approved'&&!member(x.id)?`<div class="act"><button class="no" data-jno="${x.id}">${I('x')}${t('Reject','বাতিল')}</button><button class="yes" data-jok="${x.id}">${I('check')}${t('Approve','অনুমোদন')}</button></div>`:''}</div>`));
  return top(t('Approval Center','অনুমোদন কেন্দ্র'),`<button class="ib" id="apFilter" aria-label="Filter" aria-pressed="${apAll}">${I('filter')}</button>`)
- +`<div class="tabs">${[...(admin()?[['join','Member','সদস্য']]:[]),['bazar','Bazar','বাজার'],['meal','Meal','মিল'],['payments','Payment','জমা'],['edit','Edit','সংশোধন'],['delete','Delete','মোছা']].map(([k,e,b])=>`<button class="${apTab===k?'on':''}" data-ap="${k}">${t(e,b)}</button>`).join('')}</div>`
  +(apAll?`<small>${t('Showing all, including finished.','শেষ হওয়াগুলোসহ সব দেখাচ্ছে।')}</small>`:'')
- +(h||`<div class="card"><small>${apTab==='delete'?t('Delete requests are not available yet.','মোছার অনুরোধ এখনো চালু হয়নি।'):t('Nothing pending.','কিছু অপেক্ষায় নেই।')}</small></div>`);
+ +(newest(list).map(x=>x.html).join('')||`<div class="card"><small>${t('Nothing pending.','কিছু অপেক্ষায় নেই।')}</small></div>`);
 },
 report(c){
- const parts=[c.bazar,c.deposit,c.due],all=sum(parts,x=>x)||1,a=parts[0]/all*100,b=a+parts[1]/all*100;
+ if(accTab==='end'&&!admin())accTab='sum';
  const stat=(color,icon,v,l)=>`<div><span class="ic" style="color:${color}">${I(icon)}</span><b>${v}</b><small>${l}</small></div>`;
- return top(t('Monthly Report','মাসিক রিপোর্ট'),`<button class="ib" id="csv" aria-label="Export CSV">${I('dl')}</button>`)
- +`<div class="card"><div class="line" style="padding:0"><span class="ic">${I('chart')}</span><span class="grow">${monthSelect()}<small style="display:block">${t('Complete Summary','সম্পূর্ণ হিসাব')}</small></span></div></div>
- <div class="card stats">${stat('#e8620c','cart',tk(c.bazar),t('Total Bazar','মোট বাজার'))}${stat('#2f7df0','meal',num(c.meals),t('Total Meals','মোট মিল'))}${stat('#7c4ddb','meal','৳ '+num(c.rate,2),t('Meal Rate','মিল রেট'))}</div>
- <div class="card" style="display:flex;align-items:center"><div class="donut" style="background:conic-gradient(#12a564 0 ${a}%,#2f7df0 ${a}% ${b}%,#f08a12 ${b}% 100%)"></div><div style="margin-left:auto;padding-right:14px">${[['#12a564',t('Bazar','বাজার')],['#2f7df0',t('Deposit','জমা')],['#f08a12',t('Due','বাকি')]].map(([k,l],i)=>`<div style="padding:4px 0"><span class="dot" style="background:${k}"></span>${l} <small>${tk(parts[i])}</small></div>`).join('')}</div></div>
+ const head=top(t('Accounts','হিসাব'),accTab==='sum'?`<button class="ib" id="csv" aria-label="Export CSV">${I('dl')}</button>`:undefined)
+  +subtabs([['sum',t('Summary','সারাংশ')],['dep',t('Deposit','জমা')],...(admin()?[['end',t('Month end','মাস শেষ')]]:[])],accTab,'acc')
+  +`<div class="monthrow">${monthSelect()}</div>`;
+ if(accTab==='end')return head+monthCard();
+ if(accTab==='dep')return head
+ +`<div class="card"><select id="who" aria-label="Member">${D.members.map(m=>`<option value="${m.id}" ${m.id===me.uid?'selected':''}>${esc(m.name)}</option>`).join('')}</select><input id="amt" type="number" inputmode="decimal" placeholder="${t('Amount','টাকার অঙ্ক')}"><label class="pick">${t('For month','কোন মাসের')}<select id="pm">${[...new Set([...(admin()?[month]:[]),cur,shift(cur,1)])].sort().map(m=>`<option value="${m}" ${m===(admin()?month:cur)?'selected':''}>${monthName(m)}</option>`).join('')}</select></label><button class="btn" id="addP">${t('Add Deposit','জমা যোগ করুন')}</button></div>
+ <div class="sec">${t('Deposits','জমার তালিকা')}<span>${tk(c.deposit)}</span></div>
+ <div class="card">${newest(D.payments).map(p=>`<div class="item2"><div class="line"><span class="grow"><b>${name(p.uid)}</b><small>${tk(p.amount)}${p.carry?' · '+t('from last month','আগের মাস থেকে'):''}</small></span>${statusTag(p.status)}${admin()?`<button class="ib" data-pedit="${p.id}" aria-label="${t('Edit','সংশোধন')}">${I('edit')}</button><button class="ib del" data-pdel="${p.id}" aria-label="${t('Delete','মুছুন')}">${I('x')}</button>`:''}</div>${editP===p.id?`<div class="editbox"><input id="pa_${p.id}" type="number" inputmode="decimal" value="${+p.amount}" aria-label="${t('Amount','টাকার অঙ্ক')}"><div class="two"><button class="btn soft" data-pedit="">${t('Cancel','থাক')}</button><button class="btn" data-psave="${p.id}">${t('Save','সেভ করুন')}</button></div></div>`:''}</div>`).join('')||`<small>${t('No deposits yet.','এখনো জমা নেই।')}</small>`}</div>`;
+ return head
+ +`<div class="card stats">${stat('#e8620c','cart',tk(c.bazar),t('Total Bazar','মোট বাজার'))}${stat('#2f7df0','meal',num(c.meals),t('Total Meals','মোট মিল'))}${stat('#7c4ddb','meal','৳ '+num(c.rate,2),t('Meal Rate','মিল রেট'))}</div>
+ <div class="card stats">${stat('#0a8a52','wallet',tk(c.deposit),t('Total Deposit','মোট জমা'))}${stat('#0a8a52','wallet',tk(c.fund),t('Money in Mess','মেসে আছে'))}</div>
  <div class="sec">${t('Member Summary','সদস্যদের হিসাব')}<button data-go="profile">${t('View Details','বিস্তারিত')} →</button></div>
  <div class="card">${c.rows.map(r=>{const cost=r.n*c.rate,extra=Math.round(cost-r.paid-r.pocket);return `<button class="line" data-view="${r.id}">${av(r)}<span class="grow"><b>${esc(r.name)}</b><small>${num(r.n)} ${t('meals','মিল')} · ${t('Deposit','জমা')} ${tk(r.paid)}${r.pocket?` · ${t('Own bazar','নিজের বাজার')} ${tk(r.pocket)}`:''}</small></span><span style="text-align:right">${extra>0?`<span class="over">(${tk(extra)})</span>`:''}<b>${tk(cost)}</b><small style="display:block">${t('Meal cost','মিল খরচ')}</small></span></button>`}).join('')}</div>
- <button class="btn" id="print">${t('Download Report','রিপোর্ট ডাউনলোড')} ${I('dl')}</button>
- <div class="noprint"><div class="sec">${t('Add Deposit','জমা যোগ করুন')}</div><div class="card"><select id="who">${D.members.map(m=>`<option value="${m.id}" ${m.id===me.uid?'selected':''}>${esc(m.name)}</option>`).join('')}</select><input id="amt" type="number" inputmode="decimal" placeholder="${t('Amount','টাকার অঙ্ক')}"><button class="btn" id="addP">${t('Add Deposit','জমা যোগ করুন')}</button></div>
- <div class="card">${newest(D.payments).map(p=>`<div class="line"><span class="grow"><b>${name(p.uid)}</b><small>${tk(p.amount)}</small></span>${statusTag(p.status)}</div>`).join('')||`<small>${t('No deposits yet.','এখনো জমা নেই।')}</small>`}</div></div>`;
+ <button class="btn" id="print">${t('Download Report','রিপোর্ট ডাউনলোড')} ${I('dl')}</button>${printDoc(c)}`;
 },
 more(c){
  const my=c.rows.find(r=>r.id===me.uid);
  const row=(attr,icon,title,sub='',end=I('right'))=>`<button class="line" ${attr}><span class="ic">${I(icon)}</span><span class="grow">${title}${sub?`<br><small>${sub}</small>`:''}</span>${end}</button>`;
- return top(t('Settings','সেটিংস'),`<button class="ib" data-go="profile" aria-label="Edit profile">${I('gear')}</button>`)
- +`<button class="line" data-go="profile">${av(my,'xl')}<span class="grow"><b style="font-size:17px">${esc(my.name)}</b><small>${esc(my.email)}</small><br><span class="tag approved">${admin()?t('Admin','অ্যাডমিন'):t('Member','সদস্য')}</span></span></button>
- <div class="card menu">${row('id="lang"','globe','Language / ভাষা','বাংলা / English')}${row('id="theme"','moon',t('Theme','থিম'),{mix:t('Default (Dark / Light)','ডিফল্ট (ডার্ক / লাইট)'),light:t('Light','লাইট'),dark:t('Dark','ডার্ক')}[theme])}${row('id="bell"','bell',t('Notifications','নোটিফিকেশন'),'',`<span class="sw ${bell==='on'?'on':''}"></span>`)}${row('data-go="members"','users',t('Member Management','সদস্য ব্যবস্থাপনা'))}${admin()?row('data-go="changeadmin"','shield',t('Change Admin','অ্যাডমিন বদল')):''}${row('id="backup"','dl',t('Backup & Restore','ব্যাকআপ'),t('Download this month as JSON','এ মাসের ডাটা JSON ফাইলে নামান'))}${row('data-go="privacy"','shield',t('Privacy Policy','গোপনীয়তা'))}${row('data-go="about"','info',t('About App','অ্যাপ সম্পর্কে'))}</div>
- <button class="btn logout" id="x">${I('out')}${t('Logout','লগআউট')}</button>`;
+ const group=(title,rows)=>`<div class="sec">${title}</div><div class="card menu">${rows}</div>`;
+ return top(t('Settings','সেটিংস'))
+ +`<button class="line" data-go="profile">${av(my,'xl')}<span class="grow"><b style="font-size:17px">${esc(my.name)}</b><small>${esc(my.email)}</small><br><span class="tag approved">${admin()?t('Admin','অ্যাডমিন'):t('Member','সদস্য')}</span></span>${I('right')}</button>`
+ +group(t('My preferences','আমার পছন্দ'),row('id="lang"','globe','Language / ভাষা','বাংলা / English')+row('id="theme"','moon',t('Theme','থিম'),{mix:t('Default (Dark / Light)','ডিফল্ট (ডার্ক / লাইট)'),light:t('Light','লাইট'),dark:t('Dark','ডার্ক')}[theme])+row('id="bell"','bell',t('Notification badge','নোটিফিকেশনের সংখ্যা'),'',`<span class="sw ${bell==='on'?'on':''}"></span>`)+row('data-go="remind"','bell',t('Reminders','রিমাইন্ডার'),t('Meal and month end','মিল ও মাস শেষ')))
+ +group(t('Mess','মেস'),row('data-go="members"','users',t('Members','সদস্য'))+(admin()?row('data-go="changeadmin"','shield',t('Change Admin','অ্যাডমিন বদল'))+row('id="backup"','dl',t('Backup','ব্যাকআপ'),t('Download this month as JSON','এ মাসের ডাটা JSON ফাইলে নামান')):''))
+ +group(t('App','অ্যাপ'),row('data-go="privacy"','shield',t('Privacy Policy','গোপনীয়তা'))+row('data-go="about"','info',t('About App','অ্যাপ সম্পর্কে')))
+ +`<button class="btn logout" id="x">${I('out')}${t('Logout','লগআউট')}</button>`;
 },
 members(c){
  return top(t('Member Management','সদস্য ব্যবস্থাপনা'),undefined,'more')+`<div class="card">${c.rows.map(m=>`<button class="line" data-view="${m.id}">${av(m)}<span class="grow"><b>${esc(m.name)}</b><small>${m.id===cfg.admin?t('Admin','অ্যাডমিন'):t('Member','সদস্য')}</small></span>${I('right')}</button>`).join('')}</div>`
@@ -301,7 +503,7 @@ profile(c){
  <div class="card">${line(t('Deposit paid','জমা দিয়েছেন'),tk(m.paid))}${line(t('Deposit due','জমা বাকি'),tk(m.due))}${line(t('Bazar from own pocket','নিজের টাকায় বাজার'),tk(m.pocket))}${line(t('Meal cost','মিল খরচ'),tk(m.n*c.rate))}${line(t('Balance','ব্যালেন্স'),tk(m.bal))}</div>
  ${mine?`<div class="sec">${t('Edit profile','প্রোফাইল বদলান')}</div><div class="card"><input id="nm" maxlength="40" value="${esc(m.name)}"><button class="btn" id="saveN">${t('Save name','নাম সেভ করুন')}</button><label class="btn soft">${t('Add / change photo','ছবি যোগ / বদল করুন')}<input id="photo" type="file" accept="image/*" hidden></label></div>`:''}`;
 }};
-const NAV=[['home','home','Home','হোম'],['meal','meal','Meal','মিল'],['bazar','cart','Bazar','বাজার'],['report','acc','Accounts','হিসাব'],['mymeal','cal','My Meal','আমার মিল']];
+const NAV=[['home','home','Home','হোম'],['meal','meal','Meal','মিল'],['bazar','cart','Bazar','বাজার'],['report','acc','Accounts','হিসাব'],['more','gear','Settings','সেটিংস']];
 function setLook(){
  const dark=theme==='dark'||(theme==='mix'&&['home','approvals','more'].includes(screen));
  document.body.className=dark?'dark':'';document.documentElement.lang=lang;
@@ -309,7 +511,7 @@ function setLook(){
 function draw(){
  if(!cfg||gate||!member(me?.uid))return;
  const keep={},focus=document.activeElement?.id,same=$('v').dataset.screen===screen+month;
- if(same)document.querySelectorAll('#v input:not([type=file]),#v select').forEach(i=>{if(i.id&&!['mdate','bdate','msel','mmwho','nm','rl','rd'].includes(i.id)||i.id===focus&&i.id==='nm')keep[i.id]=i.value});
+ if(same)document.querySelectorAll('#v input:not([type=file]),#v select').forEach(i=>{if(i.id&&!['mdate','hdate','bdate','msel','mmwho','nm','rl','rd'].includes(i.id)||i.id===focus&&i.id==='nm')keep[i.id]=i.value});
  setLook();$('v').dataset.screen=screen+month;
  const chk=same?['rl','rd'].map(i=>$(i)?.checked):[];
  $('v').innerHTML=(waiting?`<div class="banner">${t('Waiting for admin approval — no data yet','অ্যাডমিনের অনুমোদনের অপেক্ষায় — এখনো কোনো তথ্য নেই')}</div>`:'')+S[screen](calc());
@@ -317,11 +519,11 @@ function draw(){
  for(const i in keep)if($(i))$(i).value=keep[i];
  if(same&&focus&&$(focus))$(focus).focus({preventScroll:true});
  $('n').hidden=false;document.body.classList.add('hasnav');
- const tab=NAV.some(x=>x[0]===screen)?screen:screen==='report'?'report':screen==='history'?'bazar':'home';
+ const tab={meallog:'meal',mymeal:'meal',history:'bazar',members:'more',changeadmin:'more',privacy:'more',about:'more',profile:'more',remind:'more',approvals:'home',activity:'home'}[screen]||screen;
  $('n').innerHTML=NAV.map(([k,i,e,b])=>`<button data-go="${k}" class="${k===tab?'on':''}"><span>${I(i)}</span>${t(e,b)}</button>`).join('');
 }
 function go(s){
- screen=s;
+ screen=s;draft={date:'',v:{}};editP='';if(s!=='meallog')openDay='';
  // এন্ট্রি সবসময় চলতি মাসে হয়
  if((s==='meal'||s==='bazar')&&month!==cur){month=cur;listen()}
  if(s==='meal'){mDate=today();reqOpen=false}
@@ -334,13 +536,13 @@ function listen(){
  subs.push(F.onSnapshot(q('requests'),s=>{REQ=map(s);reqOK=true;draw()},()=>{reqOK=false;draw()}));
  subs.push(F.onSnapshot(q('edits'),s=>{EDITS=map(s);draw()},()=>{}));
  const watch=()=>{if(admin())subs.push(F.onSnapshot(F.collection(db,'joins'),s=>{JOINS=map(s);draw()},()=>{}))};watch();
- subs.push(F.onSnapshot(mess(),s=>{const was=admin();cfg=s.data();if(was!==admin())return listen();draw()}));
+ subs.push(F.onSnapshot(mess(),s=>{const was=admin();cfg=s.data();if(was!==admin())syncReminders();if(useCycle()|was!==admin())return listen();draw()}));
 }
 let waiting=null,gate=false,JOINS=[],newName='',fresh=false;
 const reset=()=>{subs.forEach(f=>f());subs=[];cfg=null;waiting=null;gate=false;JOINS=[];screen='home';month=cur;items=[];mDate=today();reqOpen=false;apTab='bazar';D={members:[],meals:[],bazar:[],payments:[]};REQ=[];EDITS=[];$('n').hidden=true;$('v').dataset.screen='';document.querySelectorAll('.overlay').forEach(o=>o.remove())};
 A.onAuthStateChanged(auth,async u=>{
  reset();me=u;
- if(!u)return get('known','')?login():welcome();
+ if(!u){syncReminders();return get('known','')?login():welcome()}
  put('known','1');
  splash(t('Loading…','লোড হচ্ছে…'));
  try{
@@ -352,7 +554,8 @@ A.onAuthStateChanged(auth,async u=>{
    await F.setDoc(m,{name:newName||u.email.split('@')[0],email:u.email});
   }
   cfg=(await F.getDoc(mess())).data();
-  listen();
+  useCycle();month=cur;
+  listen();syncReminders().then(pushRegister);
  }catch(e){out(t('Could not load. Check your internet and the Firestore rules.','লোড করা যায়নি। ইন্টারনেট আর Firestore rules দেখুন।'))}
 });
 // অনুমোদনের আগে: অ্যাপ দেখা যাবে, মেসের কোনো ডাটা আসবে না
@@ -362,21 +565,22 @@ async function pendingMode(u){
  if(!s.exists()){
   const name=(newName||u.email.split('@')[0]).slice(0,40);
   await F.setDoc(j,{name,email:u.email,status:'pending',at:F.serverTimestamp()});
-  fresh=true;s=await F.getDoc(j);
+  fresh=true;s=await F.getDoc(j);notify('join');
  }
+ pushRegister();
  const info=s.data();waiting=info.status;
  cfg={admin:'',invites:[],deposit:0};D.members=[{id:u.uid,name:info.name,email:info.email}];
  subs.push(F.onSnapshot(j,x=>{if(!x.exists())return;const was=waiting;waiting=x.data().status;if(waiting==='rejected')return rejected();if(was!==waiting)draw()},()=>{}));
  subs.push(F.onSnapshot(ref('members',u.uid),async x=>{
   if(!x.exists()||!waiting)return;
-  waiting=null;gate=false;cfg=(await F.getDoc(mess())).data();screen='home';listen();draw();
+  waiting=null;gate=false;cfg=(await F.getDoc(mess())).data();screen='home';useCycle();month=cur;listen();draw();syncReminders().then(pushRegister);
   alert(t('The admin approved you. Welcome!','অ্যাডমিন অনুমোদন দিয়েছেন। স্বাগতম!'));
  },()=>{}));
  if(waiting==='rejected')return rejected();
  if(fresh){fresh=false;gate=true;statusScreen('wait',t('Request sent!','অনুরোধ পাঠানো হয়েছে!'),t('Your account is ready. Mess data will appear after the admin approves you.','অ্যাকাউন্ট তৈরি হয়েছে। অ্যাডমিন অনুমোদন দিলে মেসের তথ্য দেখা যাবে।'),t('Open app','অ্যাপ দেখুন'),()=>{gate=false;draw()})}
  else draw();
 }
-function rejected(){gate=true;statusScreen('no',t('Request declined','অনুরোধ বাতিল হয়েছে'),t('The admin did not approve this account.','অ্যাডমিন এই অ্যাকাউন্ট অনুমোদন দেননি।'),t('Logout','লগআউট'),()=>A.signOut(auth))}
+function rejected(){gate=true;statusScreen('no',t('Request declined','অনুরোধ বাতিল হয়েছে'),t('The admin did not approve this account.','অ্যাডমিন এই অ্যাকাউন্ট অনুমোদন দেননি।'),t('Logout','লগআউট'),logout)}
 const blobs='<div class="blob a"></div><div class="blob b"></div>';
 function statusScreen(kind,title,text,button,action){
  document.body.className='light-only';$('n').hidden=true;$('v').dataset.screen='';
@@ -384,7 +588,7 @@ function statusScreen(kind,title,text,button,action){
  $('go').onclick=action;
 }
 function splash(msg){document.body.className='light-only';$('n').hidden=true;$('v').innerHTML=`<div class="auth full">${blobs}<img class="splash" src="${LOGO}" alt=""><div class="spin"></div><p class="muted">${msg}</p></div>`}
-function out(msg){statusScreen('no',t('Something went wrong','সমস্যা হয়েছে'),msg,t('Logout','লগআউট'),()=>A.signOut(auth))}
+function out(msg){statusScreen('no',t('Something went wrong','সমস্যা হয়েছে'),msg,t('Logout','লগআউট'),logout)}
 function welcome(){
  document.body.className='light-only';document.documentElement.lang=lang;$('n').hidden=true;
  $('v').innerHTML=`<div class="welcome"><div class="blob a"></div><div class="blob b"></div><img class="logo" src="${LOGO}" alt=""><h1 class="brand">Mass<span>Manager</span></h1><p class="tagline">Your Shared Kitchen,<br>Your Shared Accounts.</p><img class="hero-img" src="${BOY}" alt=""><button class="btn" id="start">${t('Get Started','শুরু করুন')} ${I('arrow')}</button><button class="lang" id="wl">${I('globe')}ভাষা পরিবর্তন / Change Language</button></div>`;
@@ -430,6 +634,7 @@ function login(mode='in',email=''){
 }
 
 window.appBack=()=>{
+ if(!$('off').hidden)return false;
  const o=document.querySelector('.overlay');if(o){(o.querySelector('.dno')||o.querySelector('.dyes')).click();return true}
  if($('goIn')){$('goIn').click();return true}
  if(cfg&&screen!=='home'){go('home');return true}
@@ -437,38 +642,47 @@ window.appBack=()=>{
 };
 const add=(k,o)=>F.addDoc(F.collection(db,k),{month:cur,...o,by:me.uid,at:F.serverTimestamp(),status:admin()?'approved':'pending'});
 function download(file,text,type){const native=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins.BackupFiles;if(native)return native.saveBackup({filename:file,data:text,mime:type}).catch(()=>{});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-const mealDoc=(uid,date,l,d)=>({uid,date,month:cur,l,d,by:me.uid,at:F.serverTimestamp()});
-async function tapMeal(key){
- const[uid,k]=key.split('/'),date=admin()?mDate:today(),x=D.meals.find(m=>m.id===date+'_'+uid)||{},next={l:!!x.l,d:!!x.d,[k]:!x[k]};
- if(await confirm(t('Change this meal?','মিল পরিবর্তন করবেন?')))F.setDoc(ref('meals',date+'_'+uid),mealDoc(uid,date,next.l,next.d)).catch(fail);
+const mealDoc=(uid,date,l,d)=>({uid,date,month,l,d,by:me.uid,at:F.serverTimestamp()});
+function tapMeal(key){
+ const[date,uid,k]=key.split('/'),x=val(date,uid);
+ setDraft(date,uid,{...x,[k]:!x[k]});draw();
 }
-// অ্যাডমিন: এক চাপে সবার দুপুর ও রাত
-async function allMeals(on){
+// অ্যাডমিন: এক চাপে সবার দুপুর ও রাত (সেভ চাপলে জমা হবে)
+function allMeals(on){
  if(!admin())return;
- if(!confirm((on?t('Add lunch and dinner for everyone','সবার দুপুর ও রাতের মিল দেবেন'):t('Remove lunch and dinner for everyone','সবার দুপুর ও রাতের মিল তুলবেন'))+' — '+dateLabel(mDate)+'?'))return;
- const w=F.writeBatch(db);D.members.forEach(m=>w.set(ref('meals',mDate+'_'+m.id),mealDoc(m.id,mDate,on,on)));w.commit().catch(fail);
+ D.members.forEach(m=>setDraft(mDate,m.id,{l:on,d:on}));draw();
 }
-function sendRequest(){
- const date=$('rdate').value,l=$('rl').checked,d=$('rd').checked;
- if(!date||date.slice(0,7)!==cur||date>today())return alert(t('Pick a date in this month','এ মাসের তারিখ দিন'));
- const x=D.meals.find(m=>m.id===date+'_'+me.uid)||{};
- if(!!x.l===l&&!!x.d===d)return alert(t('Nothing changed','কিছু বদলায়নি'));
- if(REQ.some(r=>r.uid===me.uid&&r.date===date&&r.status==='pending'))return alert(t('A request for this day is already waiting.','এই দিনের একটি অনুরোধ অপেক্ষায় আছে।'));
- F.addDoc(F.collection(db,'requests'),{...mealDoc(me.uid,date,l,d),status:'pending'}).then(()=>{reqOpen=false;draw();alert(t('Request sent to the admin.','অ্যাডমিনের কাছে অনুরোধ গেছে।'))}).catch(saveFail);
+async function saveMeals(date){
+ if(!changes(date))return;
+ const list=Object.entries(draft.v),done=msg=>()=>{draft={date:'',v:{}};draw();alert(msg)};
+ // সদস্য: ইতিহাস থেকে বদলালে অনুরোধ যায়; আজকের নিজের নতুন মিল সরাসরি সেভ হয়
+ if(!admin()&&screen==='meallog'){
+  const x=draft.v[me.uid];if(!x)return;
+  return F.addDoc(F.collection(db,'requests'),{...mealDoc(me.uid,date,x.l,x.d),status:'pending'}).then(()=>{notify('meal');done(t('Request sent to the admin.','অ্যাডমিনের কাছে অনুরোধ গেছে।'))()}).catch(saveFail);
+ }
+ if(!await closedOk())return;
+ const w=F.writeBatch(db);list.forEach(([uid,x])=>w.set(ref('meals',date+'_'+uid),mealDoc(uid,date,x.l,x.d)));
+ w.commit().then(()=>{syncCarry();done(t('Meals saved','মিল সেভ হয়েছে'))()}).catch(saveFail);
 }
 // তারিখ বাছলে সেই দিনের বর্তমান টিক দেখায়
 function fillReq(){const x=D.meals.find(m=>m.id===$('rdate').value+'_'+me.uid)||{};$('rl').checked=!!x.l;$('rd').checked=!!x.d}
 // অ্যাডমিন সরাসরি বদলান, সদস্যের বদল অনুমোদনে যায়
-function saveEdit(id){
+async function saveEdit(id){
  const b=D.bazar.find(x=>x.id===id);if(!b)return;
  const v=k=>$(k+'_'+id).value.trim(),item=v('ei'),total=+v('ep'),qty=+v('eq'),unit=v('eu'),date=v('ed');
  if(!item||!(total>0)||qty<0)return alert(t('Enter item name and price','জিনিসের নাম ও দাম দিন'));
- if(!date||date.slice(0,7)!==month||date>today())return alert(t('Pick a date in this month','এ মাসের তারিখ দিন'));
- const next={item,qty,unit,price:qty?total/qty:total,total,date};
+ if(!inRange(date,month))return alert(t('Pick a date in this month','এ মাসের তারিখ দিন'));
+ const next={item,qty,unit,price:qty?total/qty:total,total,date,buyer:v('eb'),payer:v('ey')};
  const done=m=>()=>{editing='';draw();alert(m)};
- if(admin())return F.updateDoc(ref('bazar',id),next).then(done(t('Saved','সেভ হয়েছে'))).catch(fail);
+ if(admin()){if(await closedOk())F.updateDoc(ref('bazar',id),next).then(()=>{syncCarry();done(t('Saved','সেভ হয়েছে'))()}).catch(fail);return}
  if(EDITS.some(e=>e.target===id&&e.status==='pending'))return alert(t('An edit is already waiting.','একটি সংশোধন আগেই অপেক্ষায় আছে।'));
- F.addDoc(F.collection(db,'edits'),{...next,target:id,month,uid:me.uid,by:me.uid,at:F.serverTimestamp(),status:'pending'}).then(done(t('Sent for approval.','অনুমোদনের জন্য গেছে।'))).catch(saveFail);
+ F.addDoc(F.collection(db,'edits'),{...next,target:id,month,uid:me.uid,by:me.uid,at:F.serverTimestamp(),status:'pending'}).then(()=>{notify('edit');done(t('Sent for approval.','অনুমোদনের জন্য গেছে।'))()}).catch(saveFail);
+}
+async function removeBazar(list,question){
+ if(!admin()||!list.length||!await confirm(question)||!await closedOk())return;
+ const w=F.writeBatch(db);
+ list.forEach(b=>{w.delete(ref('bazar',b.id));EDITS.filter(e=>e.target===b.id&&e.status==='pending').forEach(e=>w.update(ref('edits',e.id),{status:'rejected'}))});
+ w.commit().then(syncCarry).catch(saveFail);
 }
 function addItem(quiet){
  if(!$('item'))return true;
@@ -481,10 +695,14 @@ function addItem(quiet){
 }
 document.onchange=async e=>{
  const id=e.target.id;
- if(id==='bdate'){const v=e.target.value;if(v&&v.slice(0,7)===cur&&v<=today())bDate=v;draw()}
- if(id==='msel'){month=e.target.value;listen();draw()}
- if(id==='mdate'){const v=e.target.value;if(v&&v.slice(0,7)===cur&&v<=today())mDate=v;draw()}
+ if(id==='bdate'){const v=e.target.value;if(inRange(v))bDate=v;draw()}
+ if(id==='msel'){month=e.target.value;openDay='';draft={date:'',v:{}};listen();draw()}
+ if(id==='hdate'){const v=e.target.value;if(inRange(v,month)){openDay=v;draw()}}
+ if(id==='mdate'){const v=e.target.value;if(inRange(v))mDate=v;draw()}
  if(id==='rdate')fillReq();
+ if(id==='rtl'&&e.target.value)saveReminder({l:e.target.value});
+ if(id==='rtd'&&e.target.value)saveReminder({d:e.target.value});
+ if(id==='rday')saveReminder({day:+e.target.value});
  if(id==='mmwho'){mmWho=e.target.value;draw()}
  if(id==='photo'&&waiting)return alert(t('This works after the admin approves you.','অ্যাডমিন অনুমোদন দিলে এটি কাজ করবে।'));
  if(id==='photo'&&e.target.files[0])try{
@@ -496,34 +714,39 @@ document.onchange=async e=>{
 };
 document.onclick=async e=>{
  const b=e.target.closest('button');if(!b||!cfg&&b.id!=='x')return;const d=b.dataset,id=b.id;
- if(id==='x')return A.signOut(auth);
+ if(id==='x')return logout();
  // অনুমোদনের আগে কিছু সেভ হবে না
- if(waiting&&(d.meal||d.all||d.save||['sendReq','addB','submitB','addP','saveN','backup','csv','print'].includes(id)))return alert(t('This works after the admin approves you.','অ্যাডমিন অনুমোদন দিলে এটি কাজ করবে।'));
+ if(waiting&&(d.meal||d.all||d.save||d.msave||['sendReq','addB','submitB','addP','saveN','backup','csv','print'].includes(id)))return alert(t('This works after the admin approves you.','অ্যাডমিন অনুমোদন দিলে এটি কাজ করবে।'));
  if(d.jok||d.jno){const j=JOINS.find(x=>x.id===(d.jok||d.jno));if(j&&await confirm(d.jok?t('Add this person to the mess?','এই ব্যক্তিকে মেসে যোগ করবেন?')+' '+j.name+' ('+j.email+')':t('Reject this request?','অনুরোধ বাতিল করবেন?'))){
   const w=F.writeBatch(db);w.update(ref('joins',j.id),{status:d.jok?'approved':'rejected'});
   if(d.jok)w.set(ref('members',j.id),{name:j.name,email:j.email});
-  w.commit().catch(saveFail)}}
+  w.commit().then(()=>{if(d.jok)notify('approved',j.id)}).catch(saveFail)}}
  if(d.admin&&admin()){const m=member(d.admin);if(m&&await confirm(t('Make admin: ','অ্যাডমিন করবেন: ')+m.name+'?')&&await confirm(t('You will lose admin rights. Continue?','আপনার অ্যাডমিন ক্ষমতা চলে যাবে। নিশ্চিত?')))F.updateDoc(mess(),{admin:m.id}).then(()=>{go('more');alert(t('Admin changed','অ্যাডমিন বদলানো হয়েছে'))}).catch(saveFail)}
  if(d.go){if(d.go==='profile')view=me.uid;if(d.go==='approvals'&&joinList().length)apTab='join';return go(d.go)}
  if(d.view){view=d.view;return go('profile')}
  if(d.meal)tapMeal(d.meal);
+ if(d.msave)saveMeals(d.msave);
+ if(d.mcancel){draft={date:'',v:{}};draw()}
+ if(d.day){openDay=openDay===d.day?'':d.day;draft={date:'',v:{}};draw()}
+ if(d.bdel){const x=D.bazar.find(y=>y.id===d.bdel);if(x)removeBazar([x],t('Delete this item?','এই জিনিসটি মুছবেন?')+' '+x.item+' '+tk(x.total))}
+ if(d.ddel)removeBazar(D.bazar.filter(y=>y.date===d.ddel),t('Delete all bazar of this day?','এই দিনের সব বাজার মুছবেন?')+' '+day(d.ddel))
  if(d.mm){mmTab=d.mm;draw()}
+ if(d.acc){accTab=d.acc;editP='';draw()}
  if('edit' in d){editing=d.edit;draw()}
  if(d.save)saveEdit(d.save);
  if(d.eok||d.eno){const x=EDITS.find(e=>e.id===(d.eok||d.eno));if(x&&await confirm(d.eok?t('Approve?','অনুমোদন করবেন?'):t('Reject?','বাতিল করবেন?'))){
   const w=F.writeBatch(db);w.update(ref('edits',x.id),{status:d.eok?'approved':'rejected'});
-  if(d.eok)w.update(ref('bazar',x.target),{item:x.item,qty:x.qty,unit:x.unit,price:x.price,total:x.total,date:x.date});
+  if(d.eok)w.update(ref('bazar',x.target),{item:x.item,qty:x.qty,unit:x.unit,price:x.price,total:x.total,date:x.date,...(x.buyer?{buyer:x.buyer,payer:x.payer}:{})});
   w.commit().catch(saveFail)}}
  if(d.all)allMeals(d.all==='1');
  if(id==='openReq'){reqOpen=!reqOpen;draw();if(reqOpen)fillReq()}
- if(id==='sendReq')sendRequest();
  if(id==='addB'){if(!$('item')){adding=true;draw()}else if(addItem())draw()}
  if(d.del){items.splice(+d.del,1);draw()}
  if(id==='submitB'){
   if(!addItem(true))return;if(!items.length)return alert(t('Add at least one item','অন্তত একটি জিনিস যোগ করুন'));
-  const date=$('bdate').value;if(!date||date.slice(0,7)!==cur||date>today())return alert(t('Pick a date in this month','এ মাসের তারিখ দিন'));
+  const date=$('bdate').value;if(!inRange(date))return alert(t('Pick a date in this month','এ মাসের তারিখ দিন'));
   const batch=Date.now().toString(36)+me.uid.slice(0,4),buyer=$('buyer').value,payer=$('payer').value,list=items;items=[];draw();
-  list.forEach(x=>add('bazar',{...x,buyer,payer,date,batch}).catch(fail));
+  const sent=Promise.all(list.map(x=>add('bazar',{...x,buyer,payer,date,batch}).catch(fail)));if(!admin())sent.then(()=>notify('bazar'));
   alert(admin()?t('Bazar saved.','বাজার সেভ হয়েছে।'):t('Sent for approval.','অনুমোদনের জন্য গেছে।'));
  }
  if(d.ap){apTab=d.ap;draw()}
@@ -533,15 +756,25 @@ document.onclick=async e=>{
   const w=F.writeBatch(db);w.update(ref('requests',r.id),{status:d.rok?'approved':'rejected'});
   if(d.rok)w.set(ref('meals',r.date+'_'+r.uid),{uid:r.uid,date:r.date,month:r.month,l:r.l,d:r.d,lm:true,dm:true,by:me.uid,at:F.serverTimestamp(),...(r.note?{note:r.note}:{})});
   w.commit().catch(saveFail)}}
- if(id==='addP'){const amount=+$('amt').value;if(!(amount>0))return alert(t('Enter an amount','টাকার অঙ্ক দিন'));const uid=$('who').value;$('amt').value='';add('payments',{uid,amount}).catch(fail)}
+ if(id==='closeM')closeMonth();
+ if(d.month){month=d.month;listen();draw();scrollTo(0,0)}
+ if('pedit' in d){editP=d.pedit;draw()}
+ if(d.psave&&admin()){const amount=+$('pa_'+d.psave).value;if(!(amount>0))return alert(t('Enter an amount','টাকার অঙ্ক দিন'));if(await closedOk())F.updateDoc(ref('payments',d.psave),{amount}).then(()=>{editP='';draw();syncCarry();alert(t('Saved','সেভ হয়েছে'))}).catch(saveFail)}
+ if(d.pdel&&admin()){const p=D.payments.find(x=>x.id===d.pdel);if(p&&await confirm(t('Delete this deposit?','এই জমাটি মুছবেন?')+' '+name(p.uid)+' '+tk(p.amount)))if(await closedOk())F.deleteDoc(ref('payments',p.id)).then(syncCarry).catch(saveFail)}
+ if(id==='addP'){const amount=+$('amt').value;if(!(amount>0))return alert(t('Enter an amount','টাকার অঙ্ক দিন'));const uid=$('who').value,m=$('pm').value;if(await closedOk(m)){$('amt').value='';add('payments',{uid,amount,month:m}).then(()=>{syncCarry();if(!admin())notify('payment')}).catch(saveFail)}}
  if(id==='addI'){const m=$('inv').value.trim().toLowerCase();if(!m)return;if(cfg.invites.length>=9)return alert(t('Maximum 9 invites','সর্বোচ্চ ৯ জনকে আমন্ত্রণ করা যায়'));F.updateDoc(mess(),{invites:F.arrayUnion(m)}).catch(fail);$('inv').value=''}
  if(id==='saveN'){const n=$('nm').value.trim();if(!n)return alert(t('Enter a name','নাম লিখুন'));F.updateDoc(ref('members',me.uid),{name:n}).then(()=>alert(t('Saved','সেভ হয়েছে'))).catch(saveFail)}
- if(id==='lang'){lang=lang==='en'?'bn':'en';put('lang',lang);draw()}
+ if(id==='lang'){lang=lang==='en'?'bn':'en';put('lang',lang);draw();syncReminders()}
+ if(id==='remM')saveReminder({meal:!remGet().meal});
+ if(id==='remE')saveReminder({end:!remGet().end});
  if(id==='theme'){theme={mix:'light',light:'dark',dark:'mix'}[theme];put('theme',theme);draw()}
  if(id==='bell'){bell=bell==='on'?'off':'on';put('bell',bell);draw()}
  if(id==='print'){if(window.Capacitor?.isNativePlatform?.())window.Capacitor.Plugins.NativePrint.print().catch(fail);else window.print()}
  if(id==='csv'){const c=calc(),q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';download(`mess-${month}.csv`,'\ufeffName,Meals,Deposit,Balance\n'+c.rows.map(r=>[q(r.name),r.n,r.paid,Math.round(r.bal)].join(',')).join('\n'),'text/csv')}
  if(id==='backup')download(`mess-backup-${month}.json`,JSON.stringify({month,config:cfg,...D,requests:REQ},null,1),'application/json');
 };
+// দিন বদলে গেলে অ্যাপ নতুন করে খোলে, যাতে আজকের তারিখ আসে
+const openedOn=today();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==openedOn)location.reload()});
 if('serviceWorker' in navigator&&!window.Capacitor)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

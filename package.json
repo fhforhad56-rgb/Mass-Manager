@@ -4,9 +4,14 @@
   "private": true,
   "dependencies": {
     "@capacitor/android": "^7.0.0",
-    "@capacitor/core": "^7.0.0"
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.7",
+    "@capacitor/push-notifications": "^7.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0"
+  },
+  "scripts": {
+    "capacitor:sync:after": "cp google-services.json android/app/"
   }
 }
