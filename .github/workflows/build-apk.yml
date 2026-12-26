@@ -33,6 +33,9 @@ jobs:
           rm -rf android
           npx cap add android
           npx cap sync android
+          # Gmail লগইনের লাইব্রেরি APK-তে যোগ করা
+          sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
+          grep rgcfaIncludeGoogle android/variables.gradle
 
       - name: Add custom code, icons and fixed signing key
         run: |
@@ -51,6 +54,29 @@ jobs:
             cp "$RES/mipmap-$d/ic_launcher.png" "$RES/mipmap-$d/ic_launcher_round.png"
             cp "$RES/mipmap-$d/ic_launcher.png" "$RES/mipmap-$d/ic_launcher_foreground.png"
           done
+          # নতুন ধরনের ফোনের জন্য আইকন (পেছনের রং + M চিহ্ন)
+          mkdir -p "$RES/mipmap-anydpi-v26" "$RES/drawable"
+          cat > "$RES/drawable/mm_back.xml" <<'XML'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:startColor="#4A9E6A" android:endColor="#2A5F41" android:angle="315"/></shape>
+          XML
+          cat > "$RES/drawable/mm_mark.xml" <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <group android:scaleX="0.165" android:scaleY="0.165" android:translateX="14.4" android:translateY="15">
+              <path android:fillColor="#FDF8E8" android:pathData="M121.8,124.5a40.7,40.7 0,1 0,81.4 0a40.7,40.7 0,1 0,-81.4 0"/>
+              <path android:fillColor="#ECBB5A" android:pathData="M275.8,124.5a40.7,40.7 0,1 0,81.4 0a40.7,40.7 0,1 0,-81.4 0"/>
+              <path android:strokeColor="#FDF8E8" android:strokeWidth="57" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M110,360L163,227L240,313L317,227L370,360"/>
+            </group>
+          </vector>
+          XML
+          for n in ic_launcher ic_launcher_round; do
+            cat > "$RES/mipmap-anydpi-v26/$n.xml" <<'XML'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/mm_back"/><foreground android:drawable="@drawable/mm_mark"/></adaptive-icon>
+          XML
+          done
+          # অ্যাপ খোলার প্রথম পর্দা
+          find "$RES" -name splash.png -exec cp splash.png {} \;
+          sed -i 's#<item name="android:background">@drawable/splash</item>#<item name="android:background">@drawable/splash</item>\n        <item name="windowSplashScreenBackground">\#0d8a53</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/mm_mark</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>#' "$RES/values/styles.xml"
+          grep -q windowSplashScreenBackground "$RES/values/styles.xml"
           mkdir -p ~/.android
           cp debug.keystore ~/.android/debug.keystore
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
