@@ -22,6 +22,8 @@ public class MainActivity extends BridgeActivity {
   super.onCreate(savedInstanceState);
   getWindow().getDecorView().setBackgroundColor(bar);
   getWindow().setStatusBarColor(bar);
+  // পাতা আঁকার আগে কালো না দেখিয়ে লোডিং পাতার সবুজ রং
+  getBridge().getWebView().setBackgroundColor(Color.rgb(13,138,83));
   getWindow().setNavigationBarColor(bar);
   WindowInsetsControllerCompat c=WindowCompat.getInsetsController(getWindow(),getWindow().getDecorView());
   c.setAppearanceLightStatusBars(false);c.setAppearanceLightNavigationBars(false);
