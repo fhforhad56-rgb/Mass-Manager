@@ -2010,6 +2010,51 @@ body.dark .headcard {
 #v .card.fresh {
   border-left: 4px solid var(--a);
 }
+#v .top {
+  gap: 10px;
+}
+#v .top h1 {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+#v .top > .ib {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+#v .top > .ib[aria-label=Back] {
+  color: var(--a);
+  border: 1px solid var(--line);
+}
+#v .top > .ib svg.i {
+  width: 22px;
+  height: 22px;
+}
+body.typing #v {
+  padding-bottom: 90px;
+}
+body.typing nav {
+  display: none;
+}
+body.typing #submitB {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--kb,0px) + 8px);
+  width: auto;
+  max-width: 520px;
+  margin: 0 auto;
+  z-index: 15;
+  animation: none;
+  transform: none;
+}
 body.enter .rise {
   animation: rise .55s cubic-bezier(.22, .8, .24, 1) both;
 }
@@ -2311,6 +2356,7 @@ label {
 .nogap .headcard .top>*+*{margin-left:7px}
 .nogap .readall>*+*{margin-left:6px}
 .nogap .ncard>*+*{margin-left:12px}
+.nogap #v .top>*+*{margin-left:10px}
 </style></head><body><script>(function(){var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.body.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' nogap';document.body.removeChild(d)})()</script><div id="boot"><svg viewBox="81 84 318 305" aria-hidden="true"><circle cx="162.5" cy="124.5" r="40.7" fill="#fdf8e8"/><circle cx="316.5" cy="124.5" r="40.7" fill="#ecbb5a"/><path d="M110 360L163 227L240 313L317 227L370 360" fill="none" stroke="#fdf8e8" stroke-width="57" stroke-linecap="round" stroke-linejoin="round"/></svg></div><main id="v"></main><nav id="n" hidden></nav>
 <div id="off" hidden role="alert"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0ODAgNDgwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQ4MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNGE5ZTZhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmE1ZjQxIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0ODAiIHJ4PSIxMjIiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIxNjIuNTAwIiBjeT0iMTI0LjUwMCIgcj0iNDAuNzAwIiBmaWxsPSIjZmRmOGU4Ii8+PGNpcmNsZSBjeD0iMzE2LjUwMCIgY3k9IjEyNC41MDAiIHI9IjQwLjcwMCIgZmlsbD0iI2VjYmI1YSIvPjxwYXRoIGQ9Ik0xMTAgMzYwTDE2MyAyMjdMMjQwIDMxM0wzMTcgMjI3TDM3MCAzNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZkZjhlOCIgc3Ryb2tlLXdpZHRoPSI1NyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+" alt="" width="72" height="72" style="margin-bottom:14px"><svg viewBox="0 0 300 180" width="260" aria-hidden="true"><circle cx="150" cy="86" r="78" fill="#e7f6ee"/><ellipse cx="150" cy="166" rx="96" ry="8" fill="#d5e7de"/><g fill="none" stroke="#047857" stroke-width="11" stroke-linecap="round"><path d="M93 72q57-48 114 0"/><path d="M115 99q35-29 70 0"/><path d="M136 124q14-11 28 0"/></g><circle cx="150" cy="144" r="8" fill="#047857"/><path d="M101 38l98 112" stroke="#e7f6ee" stroke-width="18" stroke-linecap="round"/><path d="M101 38l98 112" stroke="#d9363e" stroke-width="8" stroke-linecap="round"/><circle cx="56" cy="50" r="6" fill="#f2b544"/><circle cx="248" cy="44" r="8" fill="#cfe9dd"/></svg><h2></h2><p></p><button type="button" id="offb"></button></div>
 <script>
@@ -2463,6 +2509,37 @@ const ago = (x) => {
   return m < 60 ? num(m) + t("m ago", " মিনিট আগে") : m < 1440 ? num(Math.floor(m / 60)) + t("h ago", " ঘণ্টা আগে") : num(Math.floor(m / 1440)) + t("d ago", " দিন আগে");
 };
 const byWho = (id) => id === me.uid ? t("You", "আপনি") : name(id);
+const BF = "#item,#price,#qty,#unit";
+let tall = innerHeight, wideW = innerWidth;
+function kbSync() {
+  const vv = window.visualViewport, seen = vv ? vv.height : innerHeight;
+  if (innerWidth !== wideW) {
+    wideW = innerWidth;
+    tall = innerHeight;
+  }
+  const el = document.activeElement, inForm = !!(el && el.matches && el.matches(BF)), open = seen < tall * 0.8;
+  if (!open && !inForm) tall = Math.max(innerHeight, seen);
+  const on = inForm && open, was = document.body.classList.contains("typing");
+  document.body.classList.toggle("typing", on);
+  if (on) {
+    document.body.style.setProperty("--kb", Math.max(0, innerHeight - seen - (vv ? vv.offsetTop : 0)) + "px");
+    if (!was || el !== kbSync.el) setTimeout(() => el.scrollIntoView({ block: "center" }), 60);
+  }
+  kbSync.el = on ? el : null;
+}
+addEventListener("resize", kbSync);
+if (window.visualViewport) {
+  visualViewport.addEventListener("resize", kbSync);
+  visualViewport.addEventListener("scroll", kbSync);
+}
+document.addEventListener("focusin", () => setTimeout(kbSync, 50));
+document.addEventListener("focusout", () => setTimeout(kbSync, 120));
+document.addEventListener("mousedown", (e) => {
+  if (document.body.classList.contains("typing") && e.target.closest("#submitB")) e.preventDefault();
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "price" && $("btotal")) $("btotal").textContent = tk(sum(items, (x) => x.total) + (+e.target.value || 0));
+});
 const qtyText = (x) => [x.qty ? num(x.qty, 2) : "", esc(x.unit || "")].filter(Boolean).join(" ");
 const mealText = (l, d) => [l && t("Lunch", "দুপুর"), d && t("Dinner", "রাত")].filter(Boolean).join(" + ") || t("No meal", "মিল নেই");
 function calc() {
@@ -3018,17 +3095,17 @@ const S = {
     const missed = !admin() || month >= cur ? "" : oldAdd !== month ? `<button class="btn" data-old="${month}">${I("plus")}${t("Add a missed bazar to ", "বাদ পড়া বাজার যোগ করুন: ")}${monthName(month)}</button>` : `<div class="card"><b>${t("Missed bazar", "বাদ পড়া বাজার")} · ${monthName(month)}</b><input id="oi" placeholder="${t("Item name", "জিনিসের নাম")}" aria-label="Item"><input id="op" type="number" inputmode="decimal" placeholder="${t("Price (৳)", "দাম (৳)")}" aria-label="Price"><div class="two"><input id="oq" type="number" inputmode="decimal" placeholder="${t("Qty (optional)", "পরিমাণ (ঐচ্ছিক)")}"><input id="ou" placeholder="${t("Unit (optional)", "একক (ঐচ্ছিক)")}"></div><input id="od" type="date" min="${first}" max="${last}" value="${last}" aria-label="Date"><label class="pick">${t("Purchased By", "কে বাজার করেছেন")}<select id="ob">${people(cfg.admin)}</select></label><div class="two"><button class="btn soft" data-old="">${t("Cancel", "থাক")}</button><button class="btn" id="saveOld">${t("Save", "সেভ করুন")}</button></div></div>`;
     return top(t("Bazar", "বাজার"), monthSelect()) + bazarTabs() + missed + (days.map((d) => {
       const list = all.filter((b) => b.date === d);
-      return `<div class="sec">${d ? day(d) : "—"}<span>${tk(sum(list.filter(ok), (x) => x.total))}</span></div><div class="card">${list.map(item).join("")}${admin() && d ? `<button class="btn soft danger" data-ddel="${d}">${I("x")}${t("Delete this day’s bazar", "এই দিনের সব বাজার মুছুন")}</button>` : ""}</div>`;
+      return `<div class="sec">${d ? day(d) : "—"}<span>${tk(sum(list.filter(ok), (x) => x.total))}</span></div><div class="card">${list.map(item).join("")}</div>`;
     }).join("") || `<div class="card"><small>${t("No bazar this month.", "এ মাসে কোনো বাজার নেই।")}</small></div>`);
   },
   bazar(c) {
-    const total = sum(items, (x) => x.total), opt = (who) => active(who).map((m) => `<option value="${m.id}" ${m.id === who ? "selected" : ""}>${esc(m.name)}</option>`).join("");
+    var _a2;
+    const total = sum(items, (x) => x.total) + (+((_a2 = $("price")) == null ? void 0 : _a2.value) || 0), opt = (who) => active(who).map((m) => `<option value="${m.id}" ${m.id === who ? "selected" : ""}>${esc(m.name)}</option>`).join("");
     return top(t("Bazar", "বাজার")) + bazarTabs() + `<div class="datebar">${I("cal")}<span id="bdl">${dateLabel(bDate)}</span>▾<input id="bdate" type="date" min="${firstDay()}" max="${today()}" value="${bDate}" aria-label="Date"></div>${oldNote()}
  <div class="sec">${t("Items", "জিনিসপত্র")}</div><div class="card">
  ${items.map((x, i) => `<div class="item"><b>${esc(x.item)}</b><small>${qtyText(x)}</small><b>${tk(x.total)}</b><button data-del="${i}" aria-label="Remove">×</button></div>`).join("")}
- ${adding || !items.length ? `<input id="item" placeholder="${t("Item name", "জিনিসের নাম")}"><input id="price" type="number" inputmode="decimal" placeholder="${t("Price (৳)", "দাম (৳)")}"><div class="two"><input id="qty" type="number" inputmode="decimal" placeholder="${t("Qty (optional)", "পরিমাণ (ঐচ্ছিক)")}"><input id="unit" placeholder="${t("Unit (optional)", "একক (ঐচ্ছিক)")}"></div>` : ""}
- <button class="add" id="addB">${I("plus")}${t("Add Item", "যোগ করুন")}</button></div>
- <div class="total"><span class="ic orange">${I("bag")}</span><span>${t("Total Amount", "মোট টাকা")}<b>${tk(total)}</b></span></div>
+ ${adding || !items.length ? `<input id="item" placeholder="${t("Item name", "জিনিসের নাম")}"><input id="price" type="number" inputmode="decimal" placeholder="${t("Price (৳)", "দাম (৳)")}"><div class="two"><input id="qty" type="number" inputmode="decimal" placeholder="${t("Qty (optional)", "পরিমাণ (ঐচ্ছিক)")}"><input id="unit" placeholder="${t("Unit (optional)", "একক (ঐচ্ছিক)")}"></div>` : ""}</div>
+ <div class="total"><span class="ic orange">${I("bag")}</span><span>${t("Total Amount", "মোট টাকা")}<b id="btotal">${tk(total)}</b></span></div>
  <div class="who"><label class="pick">${t("Purchased By", "কে বাজার করেছেন")}<select id="buyer">${opt(cfg.admin)}</select></label>
  </div>
  <button class="btn" id="submitB">${admin() ? t("Save Bazar", "বাজার সেভ করুন") : t("Submit for Approval", "অনুমোদনের জন্য পাঠান")} ${I("send")}</button>`;
@@ -3044,14 +3121,14 @@ const S = {
   bazarrep() {
     const list = D.bazar.filter(ok).sort((a, b) => String(a.date).localeCompare(String(b.date))), total = sum(list, (x) => x.total), days = [...new Set(list.map((x) => x.date))];
     const short = (d) => d ? day(d, { day: "numeric", month: "short" }) : "—";
-    return top(t("Bazar", "বাজার"), monthSelect()) + bazarTabs() + `<div class="total"><span class="ic orange">${I("bag")}</span><span>${monthName(month)} ${t("— total bazar", "এর মোট বাজার")}<b>${tk(total)}</b></span></div>` + (list.length ? days.map((d) => {
-      const a = list.filter((x) => x.date === d);
-      return `<div class="sec">${d ? day(d) : "—"}<span>${tk(sum(a, (x) => x.total))}</span></div><div class="card">${a.map((x) => `<div class="line"><span class="grow"><b>${esc(x.item)}</b><small>${qtyText(x)}${qtyText(x) ? " · " : ""}${name(x.buyer)}</small></span><b>${tk(x.total)}</b></div>`).join("")}</div>`;
-    }).join("") + `<button class="btn" id="print">${t("Save as PDF", "PDF সেভ করুন")} ${I("dl")}</button>
+    return top(t("Bazar", "বাজার"), monthSelect()) + bazarTabs() + `<div class="total"><span class="ic orange">${I("bag")}</span><span>${monthName(month)} ${t("— total bazar", "এর মোট বাজার")}<b>${tk(total)}</b></span></div>` + (list.length ? `<button class="btn" id="print">${t("Save as PDF", "PDF সেভ করুন")} ${I("dl")}</button>
   ${inBn(() => `<div class="printdoc"><h1>মেস ম্যানেজার</h1><p>বাজারের রিপোর্ট — <b>${monthName(month)}</b><br>${periodText(month)}</p>
-  <table class="members"><tr>${["তারিখ", "জিনিস", "পরিমাণ", "কে করেছেন", "দাম"].map((x) => `<th>${x}</th>`).join("")}</tr>
-  ${list.map((x) => `<tr><td>${short(x.date)}</td><td>${esc(x.item)}</td><td>${bnQty(x) || "—"}</td><td>${name(x.buyer)}</td><td>${tk(x.total)}</td></tr>`).join("")}
-  <tr class="sum"><td colspan="4">মোট বাজার</td><td>${tk(total)}</td></tr></table>
+  <table class="members"><tr>${["তারিখ", "জিনিস", "পরিমাণ", "দাম", "কে করেছেন"].map((x) => `<th>${x}</th>`).join("")}</tr>
+  ${days.map((d) => {
+      const a = list.filter((x) => x.date === d), qty = a.filter(bnQty).map((x) => a.length > 1 ? `${esc(x.item)} ${bnQty(x)}` : bnQty(x));
+      return `<tr><td>${short(d)}</td><td>${a.map((x) => esc(x.item)).join(", ")}</td><td>${qty.join(", ") || "—"}</td><td>${tk(sum(a, (x) => x.total))}</td><td>${[...new Set(a.map((x) => name(x.buyer)))].join(", ")}</td></tr>`;
+    }).join("")}
+  <tr class="sum"><td colspan="3">মোট বাজার</td><td>${tk(total)}</td><td></td></tr></table>
   <p class="foot">তৈরি: ${day(today())}</p></div>`)}` : `<div class="card"><small>${t("No bazar this month.", "এ মাসে কোনো বাজার নেই।")}</small></div>`);
   },
   notice() {
@@ -3928,12 +4005,12 @@ document.onclick = async (e) => {
     draw();
   }
   if (id === "submitB") {
-    if (!addItem(true)) return;
-    if (!items.length) return alert(t("Add at least one item", "অন্তত একটি জিনিস যোগ করুন"));
     const date = $("bdate").value;
     if (!inRange(date, month)) return alert(t("Pick a date in this month", "এ মাসের তারিখ দিন"));
     const m = month;
     if (!await closedOk(m)) return;
+    if (!addItem(true)) return;
+    if (!items.length) return alert(t("Enter item name and price", "জিনিসের নাম ও দাম দিন"));
     const batch = Date.now().toString(36) + me.uid.slice(0, 4), buyer = $("buyer").value, payer = "fund", list = items;
     items = [];
     draw();
