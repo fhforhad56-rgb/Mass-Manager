@@ -1012,9 +1012,9 @@ nav button.on span {
 .ib.del {
   color: #e0303b;
 }
-.meal.changed {
-  outline: 2px dashed #e98a07;
-  outline-offset: 2px;
+button.meal:focus,
+.bulk button:focus {
+  outline: none;
 }
 .savebar {
   position: sticky;
@@ -1846,8 +1846,8 @@ body.dark .headcard {
 .headcard .ib {
   position: relative;
   z-index: 1;
-  width: 37px;
-  height: 37px;
+  width: 46px;
+  height: 46px;
   flex: none;
   border-radius: 13px;
   background: var(--field);
@@ -1935,6 +1935,81 @@ body.dark .headcard {
     font-size: 16px;
   }
 }
+.headcard .ib svg.i {
+  width: 25px;
+  height: 25px;
+}
+.headcard .ib .badge {
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  font-size: 11px;
+  line-height: 20px;
+}
+.headcard .top {
+  gap: 7px;
+}
+@media (max-width: 389px) {
+  .headcard .who-me .av.me {
+    width: 56px;
+    height: 56px;
+  }
+  .headcard .hello {
+    font-size: 16.5px;
+  }
+  .headcard .ib {
+    width: 43px;
+    height: 43px;
+  }
+}
+@media (max-width: 359px) {
+  .headcard .ib {
+    width: 40px;
+    height: 40px;
+  }
+  .headcard .who-me .av.me {
+    width: 48px;
+    height: 48px;
+  }
+  .headcard .hello {
+    font-size: 15px;
+  }
+}
+.readall {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  padding: 6px 4px;
+  color: var(--a);
+  font-weight: 600;
+  font-size: 13px;
+}
+.readall svg.i {
+  width: 17px;
+  height: 17px;
+}
+.ncard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  color: var(--t);
+}
+.ncard .grow > span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.ncard small {
+  color: var(--m);
+}
+#v .card.fresh {
+  border-left: 4px solid var(--a);
+}
 body.enter .rise {
   animation: rise .55s cubic-bezier(.22, .8, .24, 1) both;
 }
@@ -1974,6 +2049,7 @@ body.enter nav {
   }
   .printdoc {
     display: block;
+    padding: 0 6px;
     font-size: 11pt;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -2076,14 +2152,15 @@ body.dark #v .two .tile {
 #v .btn:not(.soft):not(.logout),
 #v .meal.on,
 #v .seg.on,
-#v .subtabs button.on {
+#v .subtabs button.on,
+#v .bulk button:not(.off) {
   box-shadow: var(--chip);
 }
 #v .btn.soft,
 #v .btn.logout,
 #v .meal:not(.on),
-#v .bulk button,
-#v .top .ib:not(:empty) {
+#v .bulk button.off,
+#v .top .ib:not(:empty):not([aria-pressed=true]) {
   background: var(--face);
   box-shadow: var(--up);
 }
@@ -2231,6 +2308,9 @@ label {
 .nogap .noticecard>*+*{margin-left:12px}
 .nogap .headcard .top>*+*{margin-left:4px}
 .nogap .headcard .hdate>*+*{margin-left:7px}
+.nogap .headcard .top>*+*{margin-left:7px}
+.nogap .readall>*+*{margin-left:6px}
+.nogap .ncard>*+*{margin-left:12px}
 </style></head><body><script>(function(){var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.body.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' nogap';document.body.removeChild(d)})()</script><div id="boot"><svg viewBox="81 84 318 305" aria-hidden="true"><circle cx="162.5" cy="124.5" r="40.7" fill="#fdf8e8"/><circle cx="316.5" cy="124.5" r="40.7" fill="#ecbb5a"/><path d="M110 360L163 227L240 313L317 227L370 360" fill="none" stroke="#fdf8e8" stroke-width="57" stroke-linecap="round" stroke-linejoin="round"/></svg></div><main id="v"></main><nav id="n" hidden></nav>
 <div id="off" hidden role="alert"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0ODAgNDgwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjQ4MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNGE5ZTZhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmE1ZjQxIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSI0ODAiIHJ4PSIxMjIiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIxNjIuNTAwIiBjeT0iMTI0LjUwMCIgcj0iNDAuNzAwIiBmaWxsPSIjZmRmOGU4Ii8+PGNpcmNsZSBjeD0iMzE2LjUwMCIgY3k9IjEyNC41MDAiIHI9IjQwLjcwMCIgZmlsbD0iI2VjYmI1YSIvPjxwYXRoIGQ9Ik0xMTAgMzYwTDE2MyAyMjdMMjQwIDMxM0wzMTcgMjI3TDM3MCAzNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZkZjhlOCIgc3Ryb2tlLXdpZHRoPSI1NyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+" alt="" width="72" height="72" style="margin-bottom:14px"><svg viewBox="0 0 300 180" width="260" aria-hidden="true"><circle cx="150" cy="86" r="78" fill="#e7f6ee"/><ellipse cx="150" cy="166" rx="96" ry="8" fill="#d5e7de"/><g fill="none" stroke="#047857" stroke-width="11" stroke-linecap="round"><path d="M93 72q57-48 114 0"/><path d="M115 99q35-29 70 0"/><path d="M136 124q14-11 28 0"/></g><circle cx="150" cy="144" r="8" fill="#047857"/><path d="M101 38l98 112" stroke="#e7f6ee" stroke-width="18" stroke-linecap="round"/><path d="M101 38l98 112" stroke="#d9363e" stroke-width="8" stroke-linecap="round"/><circle cx="56" cy="50" r="6" fill="#f2b544"/><circle cx="248" cy="44" r="8" fill="#cfe9dd"/></svg><h2></h2><p></p><button type="button" id="offb"></button></div>
 <script>
@@ -2568,6 +2648,23 @@ async function logout() {
 let oldAdd = "";
 let mealEdit = "", fixing = false, fixOpen = false, CHAT = [], chatError = false, replyTo = null, PINS = [], pinAt = 0, NOTICES = [], noticeError = false;
 const chatSeen = () => +get("chatSeen", "0") || 0;
+const stamp = (k) => +get(k, "0") || 0, at_ = (x) => {
+  var _a2;
+  return ((_a2 = x.at) == null ? void 0 : _a2.seconds) || 0;
+};
+const newAsks = () => admin() ? pendingList().filter((x) => x.by !== me.uid && at_(x) > stamp("bellSeen")) : [];
+const newNotes = () => NOTICES.filter((x) => x.by !== me.uid && at_(x) > stamp("noticeSeen"));
+const bellCount = () => newAsks().length + newNotes().length;
+const mark = (k, list) => {
+  const top2 = list.reduce((n, x) => Math.max(n, at_(x)), 0);
+  if (top2 > stamp(k)) put(k, String(top2));
+};
+const seeAll = () => {
+  mark("bellSeen", admin() ? pendingList() : []);
+  mark("noticeSeen", NOTICES);
+  mark("chatSeen", CHAT);
+};
+let apSince = { bell: 0, note: 0 };
 const unread = () => CHAT.filter((x) => {
   var _a2;
   return x.uid !== me.uid && (((_a2 = x.at) == null ? void 0 : _a2.seconds) || 0) > chatSeen();
@@ -2871,7 +2968,7 @@ const S = {
   home(c) {
     const my = c.rows.find((r) => r.id === me.uid), n = pendingCount();
     const tile = (cls, color, icon, val2, label, go2) => `<button class="tile ${cls}" data-go="${go2}"><span class="ic ${color}">${I(icon)}</span><span class="num">${val2}</span>${label}</button>`;
-    return `<div class="headcard"><div class="top"><button class="who-me" data-view="${me.uid}" aria-label="${t("Profile", "প্রোফাইল")}">${av(my, "me")}</button><div class="grow"><div class="hello">${t("Hello", "হ্যালো")}, ${esc(my.name)} 👋</div><small>${admin() ? t("Admin", "অ্যাডমিন") : t("Member", "সদস্য")}</small></div><button class="ib" data-go="chat" aria-label="${t("Chat", "চ্যাট")}">${I("chat")}${unread() ? `<span class="badge">${num(unread())}</span>` : ""}</button><button class="ib" data-go="approvals" aria-label="Notifications">${I("bell")}${n && bell === "on" ? `<span class="badge">${num(n)}</span>` : ""}</button></div>
+    return `<div class="headcard"><div class="top"><button class="who-me" data-view="${me.uid}" aria-label="${t("Profile", "প্রোফাইল")}">${av(my, "me")}</button><div class="grow"><div class="hello">${t("Hello", "হ্যালো")}, ${esc(my.name)} 👋</div><small>${admin() ? t("Admin", "অ্যাডমিন") : t("Member", "সদস্য")}</small></div><button class="ib" data-go="chat" aria-label="${t("Chat", "চ্যাট")}">${I("chat")}${unread() ? `<span class="badge">${num(unread())}</span>` : ""}</button><button class="ib" data-go="approvals" aria-label="Notifications">${I("bell")}${bellCount() && bell === "on" ? `<span class="badge">${num(bellCount())}</span>` : ""}</button></div>
  <div class="monthrow"><span class="hdate">${I("cal")}${day(today(), { day: "numeric", month: "short", weekday: "short" })}</span>${monthSelect()}</div></div>
  ${noticeCard()}
  ${month === cur ? todayCard() : ""}
@@ -2958,6 +3055,7 @@ const S = {
   <p class="foot">তৈরি: ${day(today())}</p></div>`)}` : `<div class="card"><small>${t("No bazar this month.", "এ মাসে কোনো বাজার নেই।")}</small></div>`);
   },
   notice() {
+    mark("noticeSeen", NOTICES);
     return top(t("Notice", "নোটিশ")) + (noticeError ? `<div class="card"><small>${t("Notices will work after the new Firestore rules are published.", "নতুন Firestore rules Publish করার পর নোটিশ চালু হবে।")}</small></div>` : "") + (admin() ? `<div class="card"><textarea id="ntext" rows="4" maxlength="1000" placeholder="${t("Write a notice", "নোটিশ লিখুন")}" aria-label="Notice"></textarea><button class="btn" id="sendNotice">${I("send")}${t("Send to everyone", "সবাইকে পাঠান")}</button></div>` : "") + (NOTICES.map((x) => `<div class="card ntc"><p>${esc(x.text)}</p><div class="line" style="padding:0"><small class="grow">${noticeTime(x)}</small>${admin() ? `<button class="ib del" data-ndel="${x.id}" aria-label="${t("Delete", "মুছুন")}">${I("x")}</button>` : ""}</div></div>`).join("") || `<div class="card"><small>${t("No notices yet.", "এখনো কোনো নোটিশ নেই।")}</small></div>`);
   },
   chat() {
@@ -2967,8 +3065,11 @@ const S = {
   approvals() {
     const show = (x) => apAll || x.status === "pending";
     const acts = (a, b) => admin() ? `<div class="act"><button class="no" ${a}>${I("x")}${t("Reject", "বাতিল")}</button><button class="yes" ${b}>${I("check")}${t("Approve", "অনুমোদন")}</button></div>` : "";
-    const box = (color, icon, title, x, body, btns) => `<div class="card"><div class="line" style="padding:0"><span class="ic ${color}">${I(icon)}</span><span class="grow"><b>${title}</b><small>${t("By", "দিয়েছেন")}: ${byWho(x.by)} • ${ago(x)}</small></span>${statusTag(x.status)}</div><div style="margin-top:8px">${body}</div>${x.status === "pending" ? btns : ""}</div>`;
+    const box = (color, icon, title, x, body, btns) => `<div class="card${x.status === "pending" ? fresh2(x, apSince.bell) : ""}"><div class="line" style="padding:0"><span class="ic ${color}">${I(icon)}</span><span class="grow"><b>${title}</b><small>${t("By", "দিয়েছেন")}: ${byWho(x.by)} • ${ago(x)}</small></span>${statusTag(x.status)}</div><div style="margin-top:8px">${body}</div>${x.status === "pending" ? btns : ""}</div>`;
     const list = [];
+    mark("bellSeen", admin() ? pendingList() : []);
+    mark("noticeSeen", NOTICES);
+    const fresh2 = (x, since) => at_(x) > since && x.by !== me.uid ? " fresh" : "";
     const put_ = (x, html) => list.push({ at: x.at, html });
     groups(D.bazar.filter(show)).forEach((g) => {
       const ids = g.map((x) => x.id).join(",");
@@ -2985,7 +3086,8 @@ const S = {
       put_(r, box("purple", "meal", t("Meal Edit Request", "মিল সংশোধনের অনুরোধ"), r, `${name(r.uid)} · ${day(r.date)}<br>${r.status === "pending" ? mealText(x.l, x.d) + " → " : ""}<b>${mealText(r.l, r.d)}</b>${r.note ? `<br><small>${esc(r.note)}</small>` : ""}`, acts(`data-rno="${r.id}"`, `data-rok="${r.id}"`)));
     });
     if (admin()) JOINS.filter(show).forEach((x) => put_(x, `<div class="card"><div class="line" style="padding:0">${av(x)}<span class="grow"><b>${t("New member request", "নতুন সদস্যের অনুরোধ")}</b><small>${esc(x.name)} · ${esc(x.email)}</small></span>${statusTag(x.status)}</div>${x.status !== "approved" && !member(x.id) ? `<div class="act"><button class="no" data-jno="${x.id}">${I("x")}${t("Reject", "বাতিল")}</button><button class="yes" data-jok="${x.id}">${I("check")}${t("Approve", "অনুমোদন")}</button></div>` : ""}</div>`));
-    return top(t("Approval Center", "অনুমোদন কেন্দ্র"), `<button class="ib" id="apFilter" aria-label="Filter" aria-pressed="${apAll}">${I("filter")}</button>`) + (apAll ? `<small>${t("Showing all, including finished.", "শেষ হওয়াগুলোসহ সব দেখাচ্ছে।")}</small>` : "") + (newest(list).map((x) => x.html).join("") || `<div class="card"><small>${t("Nothing pending.", "কিছু অপেক্ষায় নেই।")}</small></div>`);
+    NOTICES.slice(0, 10).forEach((x) => put_(x, `<button class="card ncard${fresh2(x, apSince.note)}" data-go="notice"><span class="ic orange">${I("horn")}</span><span class="grow"><b>${t("Notice", "নোটিশ")}</b><span>${esc(x.text)}</span><small>${noticeTime(x)}</small></span></button>`));
+    return top(t("Notifications", "নোটিফিকেশন"), `<button class="ib" id="apFilter" aria-label="Filter" aria-pressed="${apAll}">${I("filter")}</button>`) + `<button class="readall" id="readAll">${I("check")}${t("Mark all as read", "সব পড়া হয়েছে")}</button>` + (apAll ? `<small>${t("Showing all, including finished.", "শেষ হওয়াগুলোসহ সব দেখাচ্ছে।")}</small>` : "") + (newest(list).map((x) => x.html).join("") || `<div class="card"><small>${t("No notifications.", "কোনো নোটিফিকেশন নেই।")}</small></div>`);
   },
   report(c) {
     if (accTab === "end" && !admin()) accTab = "sum";
@@ -3087,6 +3189,7 @@ function draw() {
   $("n").innerHTML = NAV.map(([k, i, e, b]) => `<button data-go="${k}" class="${k === tab ? "on" : ""}"><span>${I(i)}</span>${t(e, b)}</button>`).join("");
 }
 function go(s, keep) {
+  if (s === "approvals") apSince = { bell: stamp("bellSeen"), note: stamp("noticeSeen") };
   screen = s;
   draft = { date: "", v: {} };
   editP = "";
@@ -3938,6 +4041,12 @@ document.onclick = async (e) => {
     bell = bell === "on" ? "off" : "on";
     put("bell", bell);
     draw();
+  }
+  if (id === "readAll") {
+    seeAll();
+    apSince = { bell: stamp("bellSeen"), note: stamp("noticeSeen") };
+    draw();
+    return;
   }
   if (id === "print") {
     if ((_b2 = (_a2 = window.Capacitor) == null ? void 0 : _a2.isNativePlatform) == null ? void 0 : _b2.call(_a2)) window.Capacitor.Plugins.NativePrint.print().catch(fail);
